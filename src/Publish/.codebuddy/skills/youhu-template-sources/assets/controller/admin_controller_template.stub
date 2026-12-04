@@ -1,0 +1,321 @@
+<?php
+
+namespace {{ namespace }};
+
+//Laravel
+use {{ rootNamespace }}Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+//DTO
+use App\DTOs\{{ path }}\{{ model-name }}\Get{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Update{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Disable{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Delete{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\MultipleDisable{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\MultipleDelete{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Default{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Find{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Move{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\List{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Option{{ model-name }}DTO;
+
+//Facade
+use App\Facades\Common\V1\Front\FrontEndTypeFacade;
+use App\Facades\{{ path }}\{{ model-name }}\Admin{{ model-name }}Facade;
+/**
+ * @see \App\Services\Facade\{{ path }}\{{ model-name }}\Admin{{ model-name }}FacadeService
+ */
+#[DocNote('控制器')]
+class {{ class }} extends Controller
+{
+	#[DocParams('获取替换列表',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function get{{ model-name }}(Request $request)
+    {
+        $adminObject = Auth::guard('admin_token')->user();
+
+        $result = code(\config('admin_code.AdminAuthError'));
+
+        if (Gate::forUser($adminObject)->allows('admin-role')) {
+            $requestDTO = (new Get{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+            die;
+
+            $result = Admin{{ model-name }}Facade::get{{ model-name }}($requestDTO, $adminObject);
+        }
+
+        return $result;
+    }
+
+
+     #[DocParams('添加替换',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function add{{ model-name }}(Request $request)
+    {
+        $adminObject = Auth::guard('admin_token')->user();
+
+        $result = code(\config('admin_code.AdminAuthError'));
+
+        if (Gate::forUser($adminObject)->allows('admin-role')) {
+            $requestDTO = (new Add{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+			die;
+            $result =  Admin{{ model-name }}Facade::add{{ model-name }}($requestDTO, $adminObject);
+        }
+
+        return $result;
+    }
+
+    #[DocParams('修改替换',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function update{{ model-name }}(Request $request)
+    {
+        $adminObject = Auth::guard('admin_token')->user();
+
+        $result = code(\config('admin_code.AdminAuthError'));
+
+        if (Gate::forUser($adminObject)->allows('admin-role')) {
+            $requestDTO = (new Update{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+			die;
+
+            $result =  Admin{{ model-name }}Facade::update{{ model-name }}($requestDTO, $adminObject);
+        }
+
+        return $result;
+    }
+
+   
+
+    #[DocParams('删除替换',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function delete{{ model-name }}(Request $request)
+    {
+        $adminObject = Auth::guard('admin_token')->user();
+
+        $result = code(\config('admin_code.AdminAuthError'));
+
+        if (Gate::forUser($adminObject)->allows('admin-role')) {
+            $requestDTO = (new Delete{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+			die;
+
+            $result =  Admin{{ model-name }}Facade::delete{{ model-name }}($requestDTO, $adminObject);
+        }
+
+        return $result;
+    }
+
+    #[DocParams('批量删除替换',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function multipleDelete{{ model-name }}(Request $request)
+    {
+        $adminObject = Auth::guard('admin_token')->user();
+
+        $result = code(\config('admin_code.AdminAuthError'));
+
+        if (Gate::forUser($adminObject)->allows('admin-role')) {
+            $requestDTO = (new MultipleDelete{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+			die;
+
+            $result = Admin{{ model-name }}Facade::multipleDelete{{ model-name }}($requestDTO, $adminObject);
+        }
+
+        return $result;
+    }
+
+	 #[DocParams('禁用替换',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function disable{{ model-name }}(Request $request)
+    {
+        $adminObject = Auth::guard('admin_token')->user();
+
+        $result = code(\config('admin_code.AdminAuthError'));
+
+        if (Gate::forUser($adminObject)->allows('admin-role')) {
+            $requestDTO = (new Disable{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+			die;
+
+            $result = Admin{{ model-name }}Facade::disable{{ model-name }}($requestDTO, $adminObject);
+        }
+
+        return $result;
+    }
+
+    #[DocParams('批量禁用替换',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function multipleDisable{{ model-name }}(Request $request)
+    {
+        $adminObject = Auth::guard('admin_token')->user();
+
+        $result = code(\config('admin_code.AdminAuthError'));
+
+        if (Gate::forUser($adminObject)->allows('admin-role')) {
+            $requestDTO = (new MultipleDisable{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+			die;
+
+            $result =  Admin{{ model-name }}Facade::multipleDisable{{ model-name }}($requestDTO, $adminObject);
+        }
+
+        return $result;
+    }
+
+	#[DocParams('获取默认选项',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+	public function default{{ model-name }}(Request $request)
+	{
+		$result = code(\config('admin_code.AdminAuthError'));
+
+		$adminObject = Auth::guard('admin_token')->user();
+
+		if (Gate::forUser($adminObject)->allows('admin-role')) {
+			$requestDTO = (new Default{{ model-name }}DTO())->validate($request->all());
+
+			p($requestDTO);
+			die; 
+
+			$result =  Admin{{ model-name }}Facade::default{{ model-name }}($requestDTO, $adminObject);
+		}
+
+		return $result;
+	}
+
+	#[DocParams('查找选项',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+	public function find{{ model-name }}(Request $request)
+	{
+		$adminObject = Auth::guard('admin_token')->user();
+
+		$result = code(\config('admin_code.AdminAuthError'));
+
+		if (Gate::forUser($adminObject)->allows('admin-role')) {
+			$requestDTO = (new Find{{ model-name }}DTO())->validate($request->all());
+
+			p($requestDTO);
+			die;
+
+			$result =  Admin{{ model-name }}Facade::find{{ model-name }}($requestDTO, $adminObject);
+		}
+
+		return $result;
+	}
+
+	#[DocParams('树形移动',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+	public function move{{ model-name }}(Request $request)
+	{
+		$adminObject = Auth::guard('admin_token')->user();
+
+		$result = code(\config('admin_code.AdminAuthError'));
+
+		if (Gate::forUser($adminObject)->allows('admin-role')) {
+			$requestDTO = (new Move{{ model-name }}DTO())->validate($request->all());
+
+			p($requestDTO);
+			die;
+
+			$result =  Admin{{ model-name }}Facade::move{{ model-name }}($requestDTO, $adminObject);
+		}
+
+		return $result;
+	}
+
+		#[DocParams('获取该模块接口DTO类型-仅限开发模式下',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+	public function get{{ model-name }}Type(Request $request)
+	{
+		$download_status = $request->input('download_status', 0);
+
+		$path = config('{{module-name}}.json_base_path').'{{ path }}';
+		
+		$typeArray = [];
+
+		$listItemOptionInfoArray = [];
+
+		$listItemInfoArray = [];
+
+		//先处理选项
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Option{{ model-name }}DTO::class);
+
+		$listItemOptionInfoArray = array_merge($listItemOptionInfoArray, $info);
+
+		$typeArray['{{ model-name }}ListOptionItem'] = $listItemOptionInfoArray;
+
+		//处理列表
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(List{{ model-name }}DTO::class);
+
+		$listItemInfoArray = array_merge($listItemInfoArray, $info);
+
+		$typeArray['{{ model-name }}ListItem'] = $listItemInfoArray;
+
+		//正常处理
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Add{{ model-name }}DTO::class);
+
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Update{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Get{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		$typeArray['{{ model-name }}SearchWhere'] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Delete{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(MultipleDelete{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Disable{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(MultipleDisable{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Move{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Default{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Find{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+
+		Storage::disk('public')->put($path.'{{ model-name }}_type.json', json_encode($typeArray, JSON_UNESCAPED_UNICODE));
+
+		$result = [];
+
+		if($download_status){
+			$exists = Storage::disk('public')->exists($path.'{{ model-name }}_type.json');
+
+			if($exists){
+			    $download = asset('storage/'.$path.'{{ model-name }}_type.json');
+
+                $result = code(['code'=>0,'msg'=>'下载成功!'],['download' => $download]);
+			}
+
+		}else{
+			$result = code(['code'=>0,'msg'=>'获取成功!'],['json' => $typeArray]);
+			
+		}
+
+		return $result;
+
+	}
+}

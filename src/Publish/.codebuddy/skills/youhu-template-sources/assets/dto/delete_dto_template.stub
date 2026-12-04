@@ -1,0 +1,78 @@
+<?php
+
+namespace DummyNamespace;
+
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+use App\DTOs\Traits\BaseDTOTrait;
+use Illuminate\Support\Facades\Validator; 
+use App\Exceptions\Common\RuleException; 
+use App\Rules\Pub\Required;
+use App\Rules\Pub\Numeric;
+use App\Rules\Pub\CheckUnique;
+use App\Rules\Pub\CheckString;
+use App\Rules\Pub\CheckBetween;
+use App\Rules\Pub\CheckArray;
+use App\Rules\Pub\FormatTime;
+use App\Rules\Pub\ChineseCodeNumberLine;
+
+/**
+ * 为了方便前端typescript推倒类型,约束如下:
+ * 1前端的所有类型直接在DocParams注解中指定
+ * 2类型约定: 基础类型 只有UidType(雪花id),CascaderArrayType(带cascader字样表示级联数组),number,string,数组只有 number[],string[]和UidType[], 其余类型只要是枚举全部用首字母大写开头+Type定义为联合类型,前端弃用枚举,改用联合类型替代
+ * 3 DocParams注解中,如果有delete=1 表示前端类型并不需要这个字段,只是后端为了兼容处理,追加了这个字段,不是直接传递的,一般是根据其他属性处理完后赋值用的
+ * @see 控制器路径
+ */
+#[DocNote('DTO')]
+class DummyClass
+{
+    use BaseDTOTrait;
+
+    #[DocParams('雪花id',['required'=>1,'type'=>'UidType'])]
+    public string $replace_uid = '';
+	#[DocParams('是否删除',['required'=>0,'type'=>'number'])]
+    public int $is_delete = 0;
+
+    #[DocParams('字段映射,核心约定必须实现')]
+    public function getFieldMap(): array
+    {
+        return ['replace_uid','is_delete'];
+    }
+
+    #[DocParams('校验规则')]
+    public function rules(): array
+    {
+        return [
+            'replace_uid' => ['bail', new Required(), new Numeric()],
+			'is_delete' => ['bail', new Required(), new Numeric()],
+        ];
+    }
+
+    #[DocParams('验证字段')]
+    public function validate(array $data): self
+    {
+        $validator = Validator::make($data, $this->rules(), []);
+        $validated = $validator->validated();
+
+        $requiredFields = ['replace_uid','is_delete'];
+        foreach ($requiredFields as $field) {
+            if (!isset($validated[$field])) {
+                throw new RuleException('RuleRequiredError', $field);
+            }
+        }
+
+        $this->fill($validated);
+        $this->formatFields();
+
+        return $this;
+    }
+
+    #[DocParams('格式化|过滤|处理字段')]
+    public function formatFields(): self
+    {
+        foreach ($this->getFieldMap() as $field) {
+            $this->$field = f($this->$field);
+        }
+        return $this;
+    }
+}

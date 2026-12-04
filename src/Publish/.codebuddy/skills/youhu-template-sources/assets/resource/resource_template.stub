@@ -1,0 +1,62 @@
+<?php
+
+namespace {{ namespace }};
+
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+
+#[DocNote('资源')]
+class {{ class }} extends JsonResource
+{
+	#[DocNote('示是否应保留资源的集合原始键')]
+    public bool $preserveKeys = true;
+
+	#[DocNote('外部传入指示判断类型')]
+    public static int $replaceType;
+
+	#[DocNote('外部传入关联数据集合')]
+	public static ?Collection $relateMapCollection = null;
+
+	#[DocNote('禁止中文转 Unicode')]
+    protected int $encodingOptions = JSON_UNESCAPED_UNICODE;
+
+	#[DocParams('外部调用传递处理的源集合',['mapCollection'=>['type'=>'Illuminate\Support\Collection','note'=>'外部调用传递处理的源集合'],'return'=>['type'=>'void']])]
+	public static function setRelateMapCollection(?Collection $mapCollection): void
+	{
+		self::$relateMapCollection = $mapCollection ?? collect([]);
+	}
+
+	#[DocParams('外部调用传递判断类型',['replaceType'=>['type'=>'int','note'=>'外部传入指示判断类型'],'return'=>['type'=>'void']])]
+    public static function setReplaceType($replaceType = 10)
+    {
+        self::$replaceType = $replaceType;
+    }
+
+	#[DocParams('Transform the resource collection into an array',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable']])]
+    public function toArray(Request $request)
+    {
+		
+		$relateMapCollection = self::$relateMapCollection;
+
+		$unionCollection = collect([]);
+		$originCollection = collect([]);
+
+		if($relateMapCollection){
+			$unionCollection = $relateMapCollection->get('union',collect([]));
+			$originCollection = $relateMapCollection->get('origin',collect([]));
+		}
+
+		$response = [
+			'replace_uid'=>$this->resource->replace_uid,
+			'union_uid'=>$this->resource->union_uid,
+			'created_at'=>$this->resource->created_at,
+		];
+
+        return $response;
+    }
+
+
+}

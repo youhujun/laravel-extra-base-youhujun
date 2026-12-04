@@ -1,0 +1,56 @@
+<?php
+
+namespace DummyNamespace;
+
+use Illuminate\Support\Facades\Facade;
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+
+//DTO
+use App\DTOs\{{ path }}\{{ model-name }}\Get{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Update{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Delete{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\MultipleDelete{{ model-name }}DTO;
+
+//模型
+use App\Models\LaravelFastApi\V1\User\User;
+
+/**
+ * @see \App\Services\Facade\{{ path }}\{{ model-name }}\Phone{{ model-name }}FacadeService
+ */
+#[DocNote('门面代理')]
+class DummyClass extends Facade
+{
+	#[DocParams('静态代理方法', ['return' => ['type' => 'string', 'note' => '绑定门面服务的类名']])]
+    protected static function getFacadeAccessor()
+    {
+        return "DummyClass";
+    }
+
+	#[DocParams('测试方法', ['return' => ['type' => 'mixed', 'note' => '测试方法']])]
+	public static function test():mixed
+	{
+		 return static::getFacadeRoot()->test();
+	}
+
+	#[DocParams('获取申请开店列表', ['requestDTO' => ['type' => '\{{ dtoNamespace }}\Get{{ model-name }}DTO', 'note' => '请求DTO'], 'userObject' => ['type' => 'App\Models\LaravelFastApi\V1\User\User', 'note' => '登录用户对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function get{{ model-name }}(Get{{ model-name }}DTO $requestDTO, User $userObject) 
+	{
+		return static::getFacadeRoot()->get{{ model-name }}($requestDTO, $userObject);
+	}
+
+	#[DocParams('添加', ['requestDTO' => ['type' => '\{{ dtoNamespace }}\Add{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function add{{ model-name }}(Add{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->add{{ model-name }}($requestDTO, $adminObject);
+	}
+
+
+	#[DocParams('添加', ['requestDTO' => ['type' => '\{{ dtoNamespace }}\Add{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => '\App\Models\LaravelFastApi\V1\User\User', 'note' => '登录用户对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function add{{ model-name }}(Add{{ model-name }}DTO $requestDTO, User $userObject)
+	{
+		return static::getFacadeRoot()->update{{ model-name }}($requestDTO, $userObject);
+	}
+
+}

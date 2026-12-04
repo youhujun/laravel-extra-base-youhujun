@@ -1,0 +1,64 @@
+<?php
+
+namespace DummyNamespace;
+
+//laravel
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redis;
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+use App\Facades\Common\V1\Es\EsQueryFacade;
+use App\Facades\Common\V1\Shard\ShardHelperFacade;
+use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
+use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
+use App\Exceptions\Common\CommonException;
+use App\Events\Admin\CommonEvent;
+//DTO
+use App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO;
+//模型
+use App\Models\LaravelFastApi\V1\User\User;
+use App\Models\LaravelFastApi\V1\Admin\Admin;
+//resource
+use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Resource;
+use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Collection;
+
+/**
+ * @see \App\Http\Controllers\{{ path }}\{{ model-name }}\{{ model-name }}Controller
+ * @see \App\Facades\{{ path }}\{{ model-name }}\Admin{{ model-name }}Facade
+ * @see \App\Facades\{{ path }}\{{ model-name }}\Phone{{ model-name }}Facade
+ */
+#[DocNote('门面服务')]
+class DummyClass
+{
+   #[DocParams('测试方法', ['return' => ['type' => 'void', 'note' => '测试方法']])]
+   public function test():void
+   {
+       echo "DummyClass test";
+   }
+
+    #[DocNote('替换ES索引')]
+	protected const ES_REPLACE_INDEX = 'common_es.indices.replce';
+
+	#[DocNote('ES关联索引')]
+	protected const ES_UNION_INDEX = 'common_es.indices.union';
+
+	#[DocNote('排序映射')]
+	protected static array $sortMapArray = [
+		'1' => ['created_time', 'asc'],
+		'2' => ['created_time', 'desc'],
+	];
+
+	#[DocNote('搜索映射')]
+	protected static array $searchItemMapArray = [
+		'phone'
+	];
+
+	#[DocParams('添加', ['requestDTO' => ['type' => '\App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => '\App\Models\LaravelFastApi\V1\User\User', 'note' => '登录用户对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function add{{ model-name }}(Add{{ model-name }}DTO $requestDTO, User $userObject)
+	{
+		$result = ['code'=>10000,'msg'=>'添加失败','error'=>'Add{{ model-name }}Error'];
+	}
+
+}

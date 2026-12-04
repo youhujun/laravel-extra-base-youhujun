@@ -1,0 +1,284 @@
+<?php
+
+namespace DummyNamespace;
+
+//laravel
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redis;
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+use App\Facades\Common\V1\Es\EsQueryFacade;
+use App\Facades\Common\V1\Shard\ShardHelperFacade;
+use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
+use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
+use App\Exceptions\Admin\CommonException;
+use App\Events\Admin\CommonEvent;
+
+//DTO
+use App\DTOs\{{ path }}\{{ model-name }}\Get{{ dtoBaseClass }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Add{{ dtoBaseClass }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Update{{ dtoBaseClass }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Delete{{ dtoBaseClass }}DTO;
+
+use App\DTOs\Contracts\V1\{{ path }}\{{ model-name }}\DO{{ model-name }}HandleContractDTO;
+
+//模型
+use App\Models\LaravelFastApi\V1\{{ model-name }}\{{ model-name }};
+use App\Models\LaravelFastApi\V1\User\User;
+//resource
+use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Resource;
+use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Collection;
+//契约
+use App\Contracts\V1\{{ path }}\{{ model-name }}\Do{{ model-name }}HandlerContract;
+
+/**
+ * @see \App\Http\Controllers\{{ path }}\{{ model-name }}\{{ model-name }}Controller
+ * @see \App\Facades\{{ path }}\{{ model-name }}\Phone{{ model-name }}Facade
+ */
+#[DocNote('门面服务')]
+class DummyClass
+{
+	#[DocParams('测试方法')]
+	public function test()
+	{
+		echo "Es{{ model-name }}FacadeService test";
+	}
+
+	#[DocNote('es最大查询数量')]
+	protected const ES_MAX_RESULT = 'common_es.max_result_window';
+
+	#[DocNote('替换ES索引')]
+	protected const ES_REPLACE_INDEX = 'common_es.indices.replce';
+
+	#[DocNote('ES关联索引')]
+	protected const ES_UNION_INDEX = 'common_es.indices.union';
+
+	#[DocNote('文章和分类关联索引')]
+	protected const ES_ARTICLE_CATEGORY_UNIONS_INDEX = 'common_es.indices.union.article_category_unions';
+	#[DocNote('文章和标签关联索引')]
+	protected const ES_ARTICLE_LABEL_UNIONS_INDEX = 'common_es.indices.union.article_label_unions';
+
+	#[DocNote('排序映射')]
+	protected static array $sortMapArray = [
+		'1' => ['created_time', 'asc'],
+		'2' => ['created_time', 'desc'],
+	];
+
+	#[DocNote('搜索映射')]
+	protected static array $searchItemMapArray = [
+		'phone'
+	];
+
+	#[DocParams('获取申请开店列表', ['requestDTO' => ['type' => '\App\DTOs\{{ path }}\{{ model-name }}\Get{{ dtoBaseClass }}DTO', 'note' => '请求DTO'], 'userObject' => ['type' => 'App\Models\LaravelFastApi\V1\User\User', 'note' => '登录用户对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function get{{ model-name }}(Get{{ dtoBaseClass }}DTO $requestDTO, User $userObject) 
+	{
+		$result = code(['code' => 10000, 'msg' => '获取申请开店列表失败', 'error' => 'Get{{ model-name }}Error']);
+
+		$perPage = $requestDTO->pageSize;
+		$currentPage = $requestDTO->currentPage;
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+		$user_uid = $userObject->biz_id;
+
+		$esQuery = EsQueryFacade::index($esIndexName);
+
+		//查询用户申请开店记录
+		$esQuery->where('user_uid', $user_uid);
+
+		// 默认全局查询未删除
+		// 默认全局查询未删除
+		$esQuery->whereNull('deleted_at');
+		
+		// 时间范围
+		if (isset($requestDTO->timeRange) && \count($requestDTO->timeRange)) {
+			$startTime = strtotime($requestDTO->timeRange[0]);
+			$endTime = strtotime($requestDTO->timeRange[1]);
+			$esQuery->whereBetween('created_time', [$startTime, $endTime]);
+		}
+
+		//排序
+		if (isset($requestDTO->sortType)) {
+			$sortType = $requestDTO->sortType;
+
+			$esQuery->orderBy(self::$sortMapArray[$sortType][0], self::$sortMapArray[$sortType][1]);
+		}
+
+		// 执行分页查询（返回Laravel标准分页对象）
+		$paginator = $esQuery->page($currentPage, $perPage)->paginate();
+
+		//处理关联数据 
+		$collection = collect($paginator->items());
+
+		$esUnionCollection = $this->getUnionCollection($collection);
+
+		$orginCollection = $this->getOriginUnionCollection($collection);
+
+		$relateMapCollection = collect(['union'=>$esPictureColelciton,'origin'=>$orginCollection]);
+
+		//p($paginator);
+		$result = new Es{{ model-name }}Collection($paginator, ['code' => 0, 'msg' => '获取列表成功!'], $relateMapCollection);
+
+		return $result;
+	}
+
+	#[DocParams('添加', ['requestDTO' => ['type' => '\App\DTOs\{{ path }}\{{ model-name }}\Add{{ dtoBaseClass }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => '\App\Models\LaravelFastApi\V1\User\User', 'note' => '登录用户对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function add{{ model-name }}(Add{{ dtoBaseClass }}DTO $requestDTO, User $userObject)
+	{
+		$result = ['code'=>10000,'msg'=>'添加失败','error'=>'Add{{ model-name }}Error'];
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+		// 分片业务UID 根据分库分表自行调整
+		$bussiness_uid = 0;
+
+		${{ lower-case-model }}_uid =  get_snow_flake_id();
+
+		$insertDataArray = [];
+
+		foreach ($requestDTO as $key => $value) {
+			if (isset($value)) {
+				$insertDataArray[$key] = $value;
+			}
+		}
+
+		$insertDataArray['{{ lower-case-model }}_uid'] = ${{ lower-case-model }}_uid;
+		$insertDataArray['bussiness_uid'] = $bussiness_uid;
+		$insertDataArray['category_cascader_json'] = json_encode($requestDTO->category_cascader_id_array);
+		$insertDataArray['label_cascader_json'] = json_encode($requestDTO->label_cascader_id_array);
+
+		${{ lower-case-model }}Object = ShardHelperFacade::createWithShard({{ model-name }}::class, $bussiness_uid, $insertDataArray);
+
+		if (!isset(${{ lower-case-model }}Object->biz_id)) {
+			throw new CommonException(['code'=>10000,'msg'=>'添加失败','error'=>'Add{{ model-name }}Error']);
+		}
+
+		//es处理 复杂业务放置到Event中处理
+		
+		$configKey = get_shard_config_key();
+
+		$esInsertDataArray = [];
+
+		foreach (${{ lower-case-model }}Object->toArray() as $key => $value) {
+			$esInsertDataArray[$key] = $value;
+		}
+
+		$esHas = es_check_data_exist($esIndexName,'{{ lower-case-model }}_uid',${{ lower-case-model }}_uid);
+
+		if(!$esHas){
+			$configKey = get_shard_config_key();
+
+			$esInsertDataArray = [];
+
+			foreach (${{ lower-case-model }}Object->toArray() as $key => $value) {
+				$esInsertDataArray[$key] = $value;
+			}
+
+			$configKey = get_shard_config_key();
+
+			$esInsertDataArray['_docId'] = ${{ lower-case-model }}Object->repalce_uid;
+			$esInsertDataArray['shard_key'] = ${{ lower-case-model }}Object->shard_key;
+			$esInsertDataArray['shard_db'] = ShardFacade::getDbName(${{ lower-case-model }}Object->biz_id, $configKey);
+			$esInsertDataArray['shard_table'] = ShardFacade::getTableName(${{ lower-case-model }}Object->biz_id, '{{ lower-case-model }}', $configKey);
+
+			$esResult = EsFacade::createDoc($esIndexName, $esInsertDataArray, ${{ lower-case-model }}Object->biz_id);
+
+			if (!isset($esResult['code']) || $esResult['code'] !== 0) {
+				plog(['error' => 'es添加失败', '$esResult' => $esResult, '$esInsertDataArray' => $esInsertDataArray, '$userObject' => $userObject, '${{ lower-case-model }}Object' => ${{ lower-case-model }}Object], 'DummyClass', 'add{{ model-name }}Error');
+				throw new CommonException(['code'=>10000,'msg'=>'es添加失败','error'=>'EsAdd{{ model-name }}Error']);
+			}
+
+		}
+
+		//契约插件
+		$businessDTO = new Do{{ model-name }}HandleContractDTO();
+		$businessDTO->${{ lower-case-model }}Object = ${{ lower-case-model }}Object;
+		$businessDTO->userObject = $userObject;
+
+		app(Do{{ model-name }}HandlerContract::class)->handle($businessDTO);
+
+		CommonEvent::dispatch($userObject, $requestDTO, ['code'=>10000,'info'=>'es添加','event'=>'EsAdd{{ model-name }}']);
+
+		$result = code(['code' => 0, 'msg' => '添加成功!']);
+		return $result;
+	}
+
+	#[DocParams('获取关联数据集合', ['esCollection' => ['type' => 'Illuminate\Support\Collection', 'note' => '原始数据集合'], 'return' => ['type' => 'Illuminate\Support\Collection', 'note' => '返回格式数据']])]
+	protected function getUnionCollection(Collection $esCollection): Collection
+	{
+		$max_size = config(self::ES_MAX_RESULT);
+
+		$union_uid_array = array_unique($esCollection->pluck('union_uid')->toArray());
+
+		//p($union_uid_array);die;
+
+		$esUnionCollection = collect([]);
+
+		if (count($union_uid_array)) {
+			$esUnionIndexName = config(self::ES_UNION_INDEX);
+
+			$esQuery = EsQueryFacade::index($esUnionIndexName);
+
+			$esUnionCollection = $esQuery->whereNull('deleted_at')->whereIn('union_uid', $union_uid_array)->limit($max_size)->get();
+
+			$esUnionCollection = $esUnionCollection->keyBy('union_uid');
+		}
+
+		return $esUnionCollection;
+	}
+
+	#[DocParams('获取需要内存拼装的数据集合', ['esCollection' => ['type' => 'Illuminate\Support\Collection', 'note' => '原始数据集合'], 'return' => ['type' => 'Illuminate\Support\Collection', 'note' => '处理后的原始数据集合']])]
+	protected function getOriginUnionCollection(Collection $esCollection): Collection
+	{
+		$max_size = config(self::ES_MAX_RESULT);
+
+		//这里根据实际业务需要自行完善补充,下面代码仅为参考示例
+		$resultCollection = $esCollection->keyBy('user_uid');
+
+		$user_uid_array = array_unique($esCollection->pluck('user_uid')->toArray());
+
+		$esUserRoleUnionCollection = collect([]);
+		$esRoleCollection = collect([]);
+
+		if(count($user_uid_array)){
+
+			 $indexName = config(self::ES_UNION_INDEX);
+
+			 $esUserRoleUnionCollection = EsQueryFacade::index($indexName)->whereNull('deleted_at')->whereIn('user_uid', $user_uid_array)->limit($max_size)->get();
+
+
+			 //p($esUserRoleUnionCollection);die;
+
+			 $role_id_array = array_unique($esUserRoleUnionCollection->pluck('role_id')->toArray());
+
+			 $roleIndexName = config(self::ES_UNION_INDEX);
+
+			 if(count($role_id_array)){
+				$esRoleCollection= EsQueryFacade::index($roleIndexName)->whereNull('deleted_at')->whereIn('id', $role_id_array)->get();
+			 }
+		}
+
+		foreach($resultCollection as $user_uid => &$esUserObject){
+			$role_name_array = [];
+
+			foreach ($esUserRoleUnionCollection as $esUserRoleUnionObject) {
+				if($esUserRoleUnionObject->user_uid == $user_uid){
+					$role_id = $esUserRoleUnionObject->role_id;
+
+					$roleObject = $esRoleCollection->where('id', $role_id)->first();
+
+					//p($roleObject);
+					if(isset($roleObject->role_name)){
+						$role_name_array[] = $roleObject->role_name;
+					}
+				}
+			}
+
+			$esUserObject->role_name_array = array_unique($role_name_array);
+		}
+		
+		return $resultCollection;
+	}
+}

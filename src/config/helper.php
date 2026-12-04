@@ -1,0 +1,82 @@
+<?php
+
+/*
+ * @Description:
+ * @version: v1
+ * @Author: youhujun youhu8888@163.com & xueer
+ * @Date: 2026-01-19 11:48:09
+ * @LastEditors: youhujun youhu8888@163.com & xueer
+ * @LastEditTime: 2026-12-03 23:56:16
+ * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/config/helper.php
+ * Copyright (C) 2026 youhujun & xueer. All rights reserved.
+ */
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Notification;
+//注解
+use YouHuJun\LaravelExtraBase\App\Attributes\Common\DocParams;
+
+if (!function_exists('plog')) {
+    
+    #[DocParams('自定义日志记录函数，将数据以JSON格式记录到日志文件', ['data' => ['type' => 'mixed', 'note' => '要记录的数据，可以是任意类型'], 'typeDir' => ['type' => 'string', 'note' => '日志分类目录，默认为common'], 'logFileName' => ['type' => 'string', 'note' => '日志文件名(不含扩展名)，默认为common'], 'return' => ['type' => 'int|false', 'note' => '返回写入的字节数，失败时返回false']])]
+    function plog(mixed $data, string $typeDir = 'common', string $logFileName = 'common')
+    {
+        $dir = storage_path('logs/custom'.DIRECTORY_SEPARATOR.$typeDir. DIRECTORY_SEPARATOR.date("Y-m-d")) . DIRECTORY_SEPARATOR;
+        // 竞态安全版 mkdir：并发请求同时首次写日志时，只有一个成功创建目录，另一个 mkdir 会报 "File exists" 警告（被 Laravel 转成 ErrorException）
+        if (!is_dir($dir) && !@mkdir($dir, 0777, true) && !is_dir($dir)) {
+            throw new \RuntimeException("plog: 无法创建日志目录 {$dir}");
+        }
+        $file = $dir . $logFileName . ".log";
+        $content = date("H:i:s") . " " . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\r\n";
+        return file_put_contents($file, $content, FILE_APPEND);
+    }
+}
+
+if (!function_exists('convert_to_string')) {
+    
+    #[DocParams('将数组、对象或Eloquent模型转换为字符串', ['data' => ['type' => 'mixed', 'note' => '要转换的数据，可以是数组、对象或Eloquent模型'], 'return' => ['type' => 'string', 'note' => '转换后的字符串表示']])]
+    function convert_to_string(mixed $data):string
+    {
+        if ($data instanceof Model || $data instanceof Collection) {
+            $data = \serialize($data);
+        } else {
+            if (\is_array($data) || \is_object($data)) {
+                $data = \json_encode($data);
+            }
+        }
+
+        return $data;
+    }
+}
+
+if (!function_exists('em')) {
+	#[DocParams('处理捕获的异常并根据需要记录日志或发送通知', ['e'=>['type'=>'\Throwable','note'=>'获的异常对象'],'log'=>['type'=>'bool','note'=>'是否将异常信息写入日志，默认为 false'],'notification'=>['type'=>'bool','note'=>'是否发送异常通知，默认为 false'],'return' => ['type' => 'void']])]
+    function em(\Throwable $e, $log = false, $notification = false)
+    {
+        $time = date('Y-m-d H:i:s', time());
+        $msg = "时间:{$time}";
+        $msg .= "\r\n异常消息：".($e->getMessage());
+        $msg .= "\r\n错误码:".$e->getCode();
+        $msg .= "\r\n文件：".$e->getFile();
+        $msg .= "\r\n行号：".$e->getLine();
+        $msg .= "\r\n参数:".json_encode(['params' => request()->all()]);
+
+        if ($log) {
+            \file_put_contents(\storage_path()."/logs/exception.log", "{$msg}\r\n", \FILE_APPEND);
+        }
+
+        if ($notification) {
+            if (env('YouHuJun_Publish')) {
+                Notification::route('mail', config('mail.exception.email'))
+                ->notify(new \App\Notifications\Common\V1\SendExceptionMessageNoification($msg));
+            }
+        }
+
+        return $msg;
+    }
+}
+
+
+
+

@@ -1,0 +1,466 @@
+<?php
+
+namespace DummyNamespace;
+
+//laravel
+use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Collection;
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+use App\Exceptions\Admin\CommonException;
+use App\Events\Admin\CommonEvent;
+use App\Services\Facade\Traits\V1\Es\EsAlwaysService;
+//DTO
+use App\DTOs\{{ path }}\{{ model-name }}\Add{{ dtoBaseClass }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Update{{ dtoBaseClass }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Move{{ dtoBaseClass }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Delete{{ dtoBaseClass }}DTO;
+
+//model
+use App\Models\LaravelFastApi\V1\Admin\Admin;
+use App\Models\LaravelFastApi\V1\{{ path }}\{{ model-name }};
+//resource
+use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Resource;
+use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Collection;
+
+/**
+ * @see \App\Http\Controllers\{{ path }}\{{ model-name }}\{{ model-name }}Controller
+ * @see \App\Facades\{{ path }}\{{ model-name }}\Admin{{ model-name }}Facade
+ */
+#[DocNote('门面服务')]
+class DummyClass
+{
+    use EsAlwaysService;
+	#[DocParams('测试方法')]
+    public function test()
+    {
+        echo "DummyClass test";
+    }
+
+	#[DocNote('es最大查询数量')]
+	protected const ES_MAX_RESULT = 'common_es.max_result_window';
+
+	#[DocNote('替换ES索引')]
+	protected const ES_REPLACE_INDEX = 'common_es.indices.replce';
+
+	#[DocNote('ES关联索引')]
+	protected const ES_UNION_INDEX = 'common_es.indices.union';
+	
+    #[DocParams('constructor')]
+    public function __construct()
+    {
+        $esIndexName = config(self::ES_REPLACE_INDEX);
+        $this->init((new {{ model-name }}()), $esIndexName, 'deep');
+    }
+
+     #[DocNote('映射数据库key')]
+    protected $mapKey = ['id' => 'id','parent_id' => 'parent_id','deep' => 'deep','type' => 'type','route_name' => 'route_name','route_path' => 'route_path','component' => 'component','perm' => '{{ model-name }}_tag','hidden' => 'hidden','always_show' => 'always_show','switch' => 'switch','sort' => 'sort','icon' => 'meta_icon','title' => 'meta_title','cache' => 'meta_no_cache','affix' => 'meta_affix','breadcrumb' => 'meta_breadcrumb','active_menu' => 'meta_active_menu','params' => 'params','redirect' => 'redirect'];
+
+    #[DocParams('获取树形',['adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
+    public function getTree{{ model-name }}(?Admin $adminObject)
+    {
+
+		$result = ['code'=>10000,'msg'=>'获取失败','error'=>'GetTree{{ model-name }}Error'];
+		$redisKey = config('common_redis.{{ lower-case-model }}.key');
+        $redisField = config('common_redis.{{ lower-case-model }}.field');
+
+        $redisString = Redis::hget($redisKey, $redisField);
+
+		if($redisString){
+            $tree{{ model-name }}Collection = unserialize($redisString);
+        }else{
+            $tree{{ model-name }}Collection = $this->getTreeData();
+
+			//如果有需要聚合展示数据就直接采用下面处理思路,递归聚合,仅做参考,具体情况根据业务需要处理
+			$maxSize = config('common_es.max_result_window');
+
+			// 第一个需要聚合的数据源
+			$esUnionIndex = config(self::ES_REPLACE_INDEX);
+			$unionCollection = EsQueryFacade::index($esUnionIndex)
+				->limit($maxSize)
+				->get();
+
+			// 第二个需要聚合的数据源
+			$esOriginIndex = config(self::ES_REPLACE_INDEX);
+			$originCollection = EsQueryFacade::index($esOriginIndex)
+				->limit($maxSize)
+				->get()
+				->keyBy('id');
+
+			$relateMapCollection = collect(['union'=>$unionCollection,'origin'=>$originCollection]);
+
+        	// 递归给每个 {{ lower-case-model }} 挂上 origin源数据
+        	$this->loadRolesFor{{ model-name }}Tree($tree{{ model-name }}Collection, $relateMapCollection);
+
+            Redis::hset($redisKey, $redisField, serialize($tree{{ model-name }}Collection));
+        }
+
+        Es{{ model-name }}Resource::showControl(1);
+
+        $data['data'] = Es{{ model-name }}Resource::collection($tree{{ model-name }}Collection);
+
+        $result = code(['code' => 0,'msg' => '获取树形成功!'], $data);
+
+        return $result;
+    }
+
+	#[DocParams('递归给权限树挂载角色内存操作，0 查询',['tree{{ model-name }}Colelction'=>['type'=>'Illuminate\Support\Collection','note'=>'树集合'],'relateMapCollection'=>['type'=>'Illuminate\Support\Collection','note'=>'关联集合'],'return'=>['type'=>'void']])]
+    protected function loadRolesFor{{ model-name }}Tree(Collection $tree{{ model-name }}Collection, Collection $relateMapCollection)
+    {
+		$unionCollection = $relateMapCollection->get('union');
+		$originCollection = $relateMapCollection->get('origin');
+		
+        foreach ($tree{{ model-name }}Collection as ${{ lower-case-model }}Object) {
+            // 当前权限对应的所有 role_id
+            $originIdArray = $unionCollection
+                ->where('{{ lower-case-model }}_id', ${{ lower-case-model }}Object->id)
+                ->pluck('origin_id');
+
+            // 取出角色标识 添加一个role_logic_name_array在resource内使用
+            ${{ lower-case-model }}Object->origin_logic_name_array = $originCollection
+                ->whereIn('id', $originIdArray)
+                ->pluck('logic_name')
+                ->toArray();
+
+            // 递归处理子节点
+            if (isset(${{ lower-case-model }}Object->children) && ${{ lower-case-model }}Object->children->isNotEmpty()) {
+                $this->loadRolesFor{{ model-name }}Tree(${{ lower-case-model }}Object->children, $relateMapCollection);
+            }
+        }
+    }
+
+    #[DocParams('添加树形',['requestDTO'=>['type'=>'App\DTOs\{{ path }}\{{ model-name }}\Add{{ dtoBaseClass }}DTO','note'=>'请求DTO'],'adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
+    public function add{{ model-name }}(Add{{ dtoBaseClass }}DTO $requestDTO, Admin $adminObject)
+    {
+        $result = ['code'=>10000,'msg'=>'添加失败','error'=>'Add{{ model-name }}Error'];
+
+        $validated = $requestDTO->toArray();
+
+        $mapKey = $this->mapKey;
+
+        ${{ lower-case-model }}Object = new {{ model-name }}();
+
+        foreach ($validated as $key => $value) {
+            if ($key === "params" || $key === "id") {
+                continue;
+            } else {
+                if (\is_null($value) || empty($value)) {
+                    // 如果是数组，保持为空数组而不是转换为字符串
+                    $value = is_array($value) ? [] : " ";
+                }
+
+                ${{ lower-case-model }}Object->{$mapKey[$key]} = $value;
+            }
+        }
+
+        ${{ lower-case-model }}Object->created_time = time();
+        ${{ lower-case-model }}Object->created_at = time();
+
+        ${{ lower-case-model }}Result = ${{ lower-case-model }}Object->save();
+
+        if (!${{ lower-case-model }}Result) {
+            throw new CommonException(['code'=>10000,'msg'=>'添加失败','error'=>'Add{{ model-name }}Error']);
+        }
+
+		//es处理 复杂业务逻辑处理放入Event中处理
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+		$esHas = es_check_data_exist($esIndexName,'id',${{ lower-case-model }}Object->id);
+
+		if(!$esHas){
+			$insertDataArray = [];
+
+			foreach (${{ lower-case-model }}Object as $key => $value) {
+				$insertDataArray[$key] = $value;
+			}
+
+			$insertDataArray['_docId'] = ${{ lower-case-model }}Object->id;
+		
+			$esResult = EsFacade::createDoc($esIndexName, $insertDataArray, ${{ lower-case-model }}Object->id);
+
+			if (!isset($esResult['code']) || $esResult['code'] !== 0) {
+				plog(['error' => 'es添加失败','$esResult' => $esResult,'$insertDataArray' => $insertDataArray,'${{ lower-case-model }}Object' => ${{ lower-case-model }}Object,'$adminObject' => $adminObject], 'DummyClass', 'add{{ model-name }}Error');
+				throw new CommonException(['code'=>10000,'msg'=>'es添加失败','error'=>'EsAdd{{ model-name }}Error']);
+			}
+			
+		}
+
+		$this->clear{{ model-name }}RedisCache();
+
+        CommonEvent::dispatch($adminObject, $requestDTO, ['code'=>10000,'info'=>'es添加','event'=>'EsAdd{{ model-name }}']);
+
+        $result = code(['code' => 0,'msg' => '添加成功!']);
+
+        return $result;
+    }
+
+    #[DocParams('更新树形',['requestDTO'=>['type'=>'App\DTOs\{{ path }}\{{ model-name }}\Update{{ dtoBaseClass }}DTO','note'=>'请求DTO'],'adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
+    public function update{{ model-name }}(Update{{ dtoBaseClass }}DTO $requestDTO, Admin $adminObject)
+    {
+
+		$result = ['code'=>10000,'msg'=>'添加失败','error'=>'Update{{ model-name }}Error'];
+
+        
+        ${{ lower-case-model }}Object =  {{ model-name }}::find($requestDTO->id);
+
+        if (!optional(${{ lower-case-model }}Object)) {
+            throw new CommonException(['code'=>10000,'msg'=>'数据存在','error'=>'ThisDataNotExistsError']);
+        }
+
+        $mapKey = $this->mapKey;
+
+        $where = [];
+        $updateDataArray = [];
+
+        $where[] = ['revision','=',${{ lower-case-model }}Object->revision];
+
+        foreach ($requestDTO as $key => $value) {
+            if ($key === 'id') {
+                $where[] = ['id','=',$value];
+                continue;
+            }
+
+            if (\is_null($value)) {
+                $value = "";
+            }
+
+            $updateDataArray[$key] = $value;
+        }
+
+        $updateDataArray['updated_time'] = time();
+
+        $updateDataArray['updated_at']  =  get_now_date_time();
+        $updateDataArray['revision']  = ${{ lower-case-model }}Object->revision + 1;
+
+		${{ lower-case-model }}Result = {{ model-name }}::where($where)->update($updateDataArray);
+
+        if (!${{ lower-case-model }}Result) {
+            throw new CommonException( ['code'=>10000,'msg'=>'更新失败','error'=>'Update{{ model-name }}Error']);
+        }
+
+		//es处理 复杂业务逻辑放入Event中处理
+        ${{ lower-case-model }}Object = ${{ lower-case-model }}Object->fresh();
+
+        $esIndexName = config(self::ES_REPLACE_INDEX);
+
+		$updateDataArray = [];
+
+		foreach (${{ lower-case-model }}Object as $key => $value) {
+			$updateDataArray[$key] = $value;
+		}
+
+        $esResult = EsFacade::updateDoc($esIndexName, ${{ lower-case-model }}Object->id, $updateDataArray);
+
+        //plog(['error' => 'es更新角色','$esResult' => $esResult,'$updateDataArray' => $updateDataArray,'$roleObject' => $roleObject,'$adminObject' => $adminObject], 'EsUpdateRoleJob', 'handle');
+
+        if (!isset($esResult['code']) || $esResult['code'] !== 0) {
+            plog(['error' => 'es更新角色失败','$esResult' => $esResult,'$updateDataArray' => $updateDataArray,'${{ lower-case-model }}Object' => ${{ lower-case-model }}Object,'$adminObject' => $adminObject], 'DummyClass', 'update{{ model-name }}Error');
+            throw new CommonException(['code'=>10000,'msg'=>'es更新失败','error'=>'EsUpdate{{ model-name }}Error']);
+        }
+
+		$this->clear{{ model-name }}RedisCache();
+
+        CommonEvent::dispatch($adminObject, $requestDTO, ['code'=>10000,'info'=>'es更新','event'=>'Update{{ model-name }}']);
+
+        $result = code(['code' => 0,'msg' => '更新成功!']);
+
+        return $result;
+    }
+
+    #[DocParams('移动树形',['requestDTO'=>['type'=>'App\DTOs\{{ path }}\{{ model-name }}\Move{{ dtoBaseClass }}DTO','note'=>'请求DTO'],'adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
+    public function move{{ model-name }}(Move{{ dtoBaseClass }}DTO $requestDTO, Admin $adminObject)
+    {
+        $result = ['code'=>10000,'msg'=>'更新失败','error'=>'Move{{ model-name }}Error'];
+
+        ${{ lower-case-model }}Object = {{ model-name }}::find($requestDTO->id);
+
+        $routePath = ${{ lower-case-model }}Object->route_path;
+
+        if (!optional(${{ lower-case-model }}Object)) {
+            throw new CommonException(['code'=>10000,'msg'=>'数据存在','error'=>'ThisDataNotExistsError']);
+        }
+
+        ${{ lower-case-model }}Revision = ${{ lower-case-model }}Object->revision;
+
+        $oldDeep = ${{ lower-case-model }}Object->deep;
+
+        $parentDeep = 1;
+
+        if ($requestDTO->parent_id) {
+            $parent{{ model-name }} = {{ model-name }}::find($requestDTO->parent_id);
+
+            $parentDeep = $parent{{ model-name }}->deep + 1;
+        }
+
+		${{ lower-case-model }}Update = [];
+
+        if (self::$dropType[$requestDTO->dropType] == 10) {
+            //处理路由路径
+            $route_path = $this->processRoutePath($routePath, $parentDeep);
+
+            ${{ lower-case-model }}Update = [
+                'updated_time' => time(),
+                'updated_at' => get_now_date_time(),
+                'parent_id' =>$requestDTO->parent_id,
+                'deep' => $parentDeep,
+                'route_path' => $route_path,
+                'revision' => ${{ lower-case-model }}Revision  + 1
+            ];
+        }
+
+        if (self::$dropType[$requestDTO->dropType] == 20) {
+            //处理路由路径
+            $route_path = $this->processRoutePath($routePath, $parentDeep);
+            ${{ lower-case-model }}Update = [
+                'updated_time' => time(),
+                'updated_at' => get_now_date_time(),
+                'parent_id' => $requestDTO->parent_id,
+                'sort' => $requestDTO->sort,
+                'deep' => $parentDeep,
+                'route_path' => $route_path,
+                'revision' => ${{ lower-case-model }}Revision  + 1
+            ];
+        }
+
+        if (self::$dropType[$requestDTO->dropType] == 30) {
+            //处理路由路径
+            $route_path = $this->processRoutePath($routePath, $parentDeep);
+            ${{ lower-case-model }}Update = [
+                'updated_time' => time(),
+                'updated_at' => get_now_date_time(),
+                'parent_id' => $requestDTO->parent_id,
+                'sort' => $requestDTO->sort,
+                'deep' => $parentDeep,
+                'route_path' => $route_path,
+                'revision' => ${{ lower-case-model }}Revision  + 1
+            ];
+        }
+
+        ${{ lower-case-model }}Where = [['id','=',$requestDTO->id],['revision','=',${{ lower-case-model }}Revision]];
+
+        //更新配置项
+        ${{ lower-case-model }}Result = {{ model-name }}::where(${{ lower-case-model }}Where)->update(${{ lower-case-model }}Update);
+
+        if (!${{ lower-case-model }}Result) {
+            throw new CommonException(['code'=>10000,'msg'=>'移动失败','error'=>'Move{{ model-name }}Error']);
+        }
+
+        //修改子级deep
+        $deepNumber = $parentDeep - $oldDeep;
+
+        $updateDeepResult = $this->updateChildrenDeep(${{ lower-case-model }}Object->id, $deepNumber);
+
+        if (!$updateDeepResult) {
+            throw new CommonException(['code'=>10000,'msg'=>'移动层级失败','error'=>'Move{{ model-name }}DeepError']);
+        }
+
+		//es处理 复杂业务逻辑放入Event中处理
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+        $queryArray = [
+            'match_all' => new \stdClass()
+        ];
+
+        $deleteEsResult = EsFacade::deleteByQuery($esIndexName, $queryArray);
+
+        if (!isset($deleteEsResult['code']) || $deleteEsResult['code'] != 0) {
+            plog(['error' => 'EsMove{{ model-name }}Error','$deleteEsResult' => $deleteEsResult,'${{ lower-case-model }}Object' => ${{ lower-case-model }}Object,'$adminObject' => $adminObject], 'DummyClass', 'move{{ model-name }}Error');
+            throw new CommonException(['code'=>10000,'msg'=>'Es移动层级失败','error'=>'EsMove{{ model-name }}DeepError']);
+        }
+
+		//重新执行es同步数据 示例中是用户角色重新同步
+        // \App\Facades\LaravelFastApi\V1\Es\Sync\System\EsSyncSystemFacade::syncRole();
+
+		$this->clear{{ model-name }}RedisCache();
+
+        CommonEvent::dispatch($adminObject, $requestDTO, ['code'=>10000,'info'=>'移动','event'=>'Move{{ model-name }}']);
+
+        $result = code(['code' => 0,'msg' => '移动成功!']);
+
+        return $result;
+    }
+
+    #[DocParams('删除树形',['requestDTO'=>['type'=>'App\DTOs\{{ path }}\{{ model-name }}\Delete{{ dtoBaseClass }}DTO','note'=>'请求DTO'],'adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
+    public function delete{{ model-name }}(Delete{{ dtoBaseClass }}DTO $requestDTO, Admin $adminObject)
+    {
+        $result = ['code'=>10000,'msg'=>'删除失败','error'=>'Delete{{ model-name }}Error'];
+
+        //删除菜单之前要查看是否有子级菜单
+        ${{ lower-case-model }}Object = {{ model-name }}::where('parent_id', $requestDTO->id)->get();
+
+        $count = ${{ lower-case-model }}Object->count();
+
+        if ($count) {
+            throw new CommonException(['code'=>10000,'msg'=>'删除失败，存在子级数据','error'=>'ThisDataHasChildrenError']);
+        }
+
+        if ($count == 0) {
+            $del{{ model-name }}Object = {{ model-name }}::find($requestDTO->id);
+
+            if (!optional($del{{ model-name }}Object)) {
+                throw new CommonException(['code'=>10000,'msg'=>'数据不存在','error'=>'ThisDataNotExistsError']);
+            }
+
+
+            $del{{ model-name }}Object->deleted_at = get_now_date_time();
+
+            $del{{ model-name }}Result =  $del{{ model-name }}Object->save();
+
+            if (!$del{{ model-name }}Result) {
+                throw new CommonException(['code'=>10000,'msg'=>'删除失败','error'=>'Delete{{ model-name }}Error']);
+            }
+
+            $esIndexName = config(self::ES_REPLACE_INDEX);
+
+			$updateDataArray = [
+				'deleted_at' => $del{{ model-name }}Object->deleted_at,
+			];
+
+			$esResult = EsFacade::updateDoc($esIndexName, $del{{ model-name }}Object->id, $updateDataArray);
+
+			if (!isset($esResult['code']) || $esResult['code'] !== 0) {
+				plog(['error' => 'es删除失败','$esResult' => $esResult,'$updateDataArray' => $updateDataArray,'$del{{ model-name }}Object' => $del{{ model-name }}Object,'$adminObject' => $adminObject], 'DummyClass', 'delete{{ model-name }}Error');
+				throw new CommonException(['code'=>10000,'msg'=>'es删除失败','error'=>'EsDelete{{ model-name }}Error']);
+			}
+
+			$this->clear{{ model-name }}RedisCache();
+
+            CommonEvent::dispatch($adminObject, $requestDTO, ['code'=>10000,'info'=>'删除','event'=>'Delete{{ model-name }}']);
+
+            $result = code(['code' => 0,'msg' => '删除成功!']);
+        }
+
+        return $result;
+    }
+
+    #[DocParams('处理路由路径:特殊示例,可以删除',['routePath'=>['type'=>'string','note'=>'路由路径'],'deep'=>['type'=>'int','note'=>'路径深度'],'return'=>['type'=>'string','note'=>'处理后的路径']])]
+    protected function processRoutePath(string $routePath, int $deep)
+    {
+        // 移除路径中所有的/（用于重新构建符合规则的路径）
+        $cleaned = str_{{ lower-case-model }}('/', '', $routePath);
+
+        // 根据deep处理路径
+        if ($deep == 1) {
+            // 一级路径：开头必须有且仅有一个/
+            return '/' . $cleaned;
+        } elseif ($deep > 1) {
+            // 多级路径：开头不能有/
+            return $cleaned;
+        } else {
+            // 若deep为非正数，可根据业务需求处理（此处返回原始路径）
+            return $routePath;
+        }
+    }
+
+	#[DocParams('清理redis缓存',['return'=>['type'=>'void']])]
+	protected function clear{{ model-name }}RedisCache(): void
+	{
+		//redis缓存处理
+		$redisKey = config('common_redis.{{ lower-case-model }}.key');
+        $redisField = config('common_redis.{{ lower-case-model }}.field');
+        Redis::hdel($redisKey, $redisField);
+	}
+}

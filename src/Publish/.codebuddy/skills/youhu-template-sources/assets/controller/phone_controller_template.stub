@@ -1,0 +1,226 @@
+<?php
+
+namespace {{ namespace }};
+
+//laravel
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+//DTO
+use App\DTOs\{{ path }}\{{ model-name }}\Get{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Update{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Disable{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Delete{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\MultipleDisable{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\MultipleDelete{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Default{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Find{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Move{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\List{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Option{{ model-name }}DTO;
+//Facade
+use App\Facades\Common\V1\Front\FrontEndTypeFacade;
+use App\Facades\{{ path }}\{{ model-name }}\Phone{{ model-name }}Facade;
+
+/**
+ * @see \App\Services\Facade\{{ path }}\{{ model-name }}\Phone{{ model-name }}FacadeService
+ */
+#[DocNote('控制器')]
+class {{ class }} extends Controller
+{
+	#[DocParams('获取替换列表',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function get{{ model-name }}(Request $request)
+    {
+        $userObject = Auth::guard('phone_token')->user();
+
+        $result = code(\config('phone_code.PhoneAuthError'));
+
+        if (Gate::forUser($userObject)->allows('phone-user-role')) {
+            $requestDTO = (new Get{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+            die;
+
+            $result = Phone{{ model-name }}Facade::get{{ model-name }}($requestDTO, $userObject);
+        }
+
+        return $result;
+    }
+
+	#[DocParams('添加替换',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function add{{ model-name }}(Request $request)
+    {
+        $userObject = Auth::guard('phone_token')->user();
+
+		$result = code(\config('phone_code.PhoneAuthError'));
+
+		if (Gate::forUser($userObject)->allows('phone-user-role')) {
+            $requestDTO = (new Add{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+            die;
+
+            $result = Phone{{ model-name }}Facade::add{{ model-name }}($requestDTO, $userObject);
+        }
+
+        return $result;
+
+    }
+
+	#[DocParams('更新替换',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function update{{ model-name }}(Request $request)
+    {
+        $userObject = Auth::guard('phone_token')->user();
+
+		$result = code(\config('phone_code.PhoneAuthError'));
+
+		if (Gate::forUser($userObject)->allows('phone-user-role')) {
+            $requestDTO = (new Update{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+            die;
+
+            $result = Phone{{ model-name }}Facade::update{{ model-name }}($requestDTO, $userObject);
+        }
+
+        return $result;
+
+    }
+
+	#[DocParams('删除替换',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function delete{{ model-name }}(Request $request)
+    {
+        $userObject = Auth::guard('phone_token')->user();
+
+		$result = code(\config('phone_code.PhoneAuthError'));
+
+		if (Gate::forUser($userObject)->allows('phone-user-role')) {
+            $requestDTO = (new Delete{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+            die;
+
+            $result = Phone{{ model-name }}Facade::delete{{ model-name }}($requestDTO, $userObject);
+        }
+
+        return $result;
+
+    }
+
+	#[DocParams('批量删除替换',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+    public function multipleDelete{{ model-name }}(Request $request)
+    {
+        $userObject = Auth::guard('phone_token')->user();
+
+		$result = code(\config('phone_code.PhoneAuthError'));
+
+		if (Gate::forUser($userObject)->allows('phone-user-role')) {
+            $requestDTO = (new MultipleDelete{{ model-name }}DTO())->validate($request->all());
+
+            p($requestDTO);
+            die;
+
+            $result = Phone{{ model-name }}Facade::multipleDelete{{ model-name }}($requestDTO, $userObject);
+        }
+
+        return $result;
+
+    }
+
+	#[DocParams('获取该模块接口DTO类型-仅限开发模式下',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+	public function get{{ model-name }}Type(Request $request)
+	{
+		$download_status = $request->input('download_status', 0);
+
+		$path = 'json/{{ path }}/';
+
+		$typeArray = [];
+
+		$listItemOptionInfoArray = [];
+
+		$listItemInfoArray = [];
+
+		//先处理选项
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Option{{ model-name }}DTO::class);
+
+		$listItemOptionInfoArray = array_merge($listItemOptionInfoArray, $info);
+
+		//处理resource额外用到的
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(List{{ model-name }}DTO::class);
+
+		$listItemInfoArray = array_merge($listItemInfoArray, $info);
+
+		//正常处理
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Add{{ model-name }}DTO::class);
+
+		$typeArray[$name] = $info;
+
+		$listItemInfoArray = array_merge($listItemInfoArray, $info);
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Update{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		$listItemInfoArray = array_merge($listItemInfoArray, $info);
+
+
+        $typeArray['{{ model-name }}ListItem'] = $listItemInfoArray;
+        $typeArray['{{ model-name }}ListOptionItem'] = $listItemOptionInfoArray;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Delete{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(MultipleDelete{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Disable{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(MultipleDisable{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Move{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Default{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+		['name'=>$name,'info'=>$info] = FrontEndTypeFacade::getDTOType(Find{{ model-name }}DTO::class);
+		
+		$typeArray[$name] = $info;
+
+
+		Storage::disk('public')->put($path.'{{ model-name }}_type.json', json_encode($typeArray, JSON_UNESCAPED_UNICODE));
+
+		$result = [];
+
+		if($download_status){
+			$exists = Storage::disk('public')->exists($path.'{{ model-name }}_type.json');
+
+			if($exists){
+			    $download = asset('storage/'.$path.'{{ model-name }}_type.json');
+
+                $result = code(['code'=>0,'msg'=>'下载成功!'],['download' => $download]);
+			}
+
+		}else{
+			$result = code(['code'=>0,'msg'=>'获取成功!'],['json' => $typeArray]);
+			
+		}
+
+		return $result;
+
+	}
+}

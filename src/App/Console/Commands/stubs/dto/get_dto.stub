@@ -1,0 +1,99 @@
+<?php
+
+namespace DummyNamespace;
+
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+use App\DTOs\Traits\BaseDTOTrait;
+use Illuminate\Support\Facades\Validator; 
+use App\Exceptions\Common\RuleException; 
+use App\Rules\Pub\Required;
+use App\Rules\Pub\Numeric;
+use App\Rules\Pub\CheckUnique;
+use App\Rules\Pub\CheckString;
+use App\Rules\Pub\CheckBetween;
+use App\Rules\Pub\CheckArray;
+use App\Rules\Pub\FormatTime;
+use App\Rules\Pub\ChineseCodeNumberLine;
+
+/**
+ * 为了方便前端typescript推倒类型,约束如下:
+ * 1前端的所有类型直接在DocParams注解中指定
+ * 2类型约定: 基础类型 只有UidType(雪花id),CascaderArrayType(带cascader字样表示级联数组),number,string,数组只有 number[],string[]和UidType[], 其余类型只要是枚举全部用首字母大写开头+Type定义为联合类型,前端弃用枚举,改用联合类型替代
+ * 3 DocParams注解中,如果有delete=1 表示前端类型并不需要这个字段,只是后端为了兼容处理,追加了这个字段,不是直接传递的,一般是根据其他属性处理完后赋值用的
+ * @see \App\Http\Controllers\{{ path }}\{{ model-name }}Controller
+ */
+#[DocNote('DTO')]
+class DummyClass
+{
+    use BaseDTOTrait;
+	
+	#[DocParams('分页-总数',['required'=>0,'type'=>'number'])]
+    public int $total = 1;
+    #[DocParams('分页-当前页',['required'=>1,'type'=>'number'])]
+    public int $currentPage = 1;
+    #[DocParams('分页-每页条数',['required'=>1,'type'=>'number'])]
+    public int $pageSize = 10;
+    #[DocParams('排序类型',['required'=>1,'type'=>'SortTypeType'])]
+    public int $sortType = 2;
+    #[DocParams('是否导出',['required'=>0,'type'=>'IsExpportType'])]
+    public ?int $isExport = null;
+    #[DocParams('导出类型',['required'=>1,'type'=>'ExpportTypeType'])]
+    public ?int $exportType = null;
+    #[DocParams('查找内容',['required'=>0,'type'=>'string'])]
+    public ?string $find = null;
+    #[DocParams('配合搜索内容指定下标',['required'=>1,'type'=>'number'])]
+    public int $findSelectIndex = 0;
+    #[DocParams('时间范围',['required'=>0,'type'=>'string[]'])]
+    public array $timeRange = [];
+   
+    #[DocParams('字段映射,核心约定必须实现')]
+    public function getFieldMap(): array
+    {
+        return ['total','currentPage', 'pageSize', 'sortType', 'isExport', 'exportType', 'find', 'findSelectIndex', 'timeRange'];
+    }
+
+    #[DocParams('校验规则')]
+    public function rules(): array
+    {
+        return [
+			'total' => ['bail', 'nullable', new Numeric()],
+            'currentPage' => ['bail', 'nullable', new Numeric()],
+            'pageSize' => ['bail', 'nullable', new Numeric()],
+            'sortType' => ['bail', new Required(), new Numeric()],
+            'isExport' => ['bail', 'nullable', new Numeric()],
+            'exportType' => ['bail', 'nullable', new Numeric()],
+            'find' => ['bail', 'nullable', new CheckString()],
+            'findSelectIndex' => ['bail', 'nullable', new Numeric()],
+            'timeRange' => ['bail', 'nullable', new CheckArray()],
+        ];
+    }
+
+    #[DocParams('验证字段')]
+    public function validate(array $data): self
+    {
+        $validator = Validator::make($data, $this->rules(), []);
+        $validated = $validator->validated();
+
+        $requiredFields = ['sortType'];
+        foreach ($requiredFields as $field) {
+            if (!isset($validated[$field])) {
+                throw new RuleException('RuleRequiredError', $field);
+            }
+        }
+
+        $this->fill($validated);
+        $this->formatFields();
+
+        return $this;
+    }
+
+    #[DocParams('格式化|过滤|处理字段')]
+    public function formatFields(): self
+    {
+        foreach ($this->getFieldMap() as $field) {
+            $this->$field = f($this->$field);
+        }
+        return $this;
+    }
+}

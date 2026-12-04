@@ -1,0 +1,124 @@
+<?php
+
+namespace DummyNamespace;
+
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+use YouHuJun\Tool\App\Facades\V1\Utils\Secret\AESFacade;
+use App\Facades\Common\V1\Es\EsQueryFacade;
+use App\DTOs\Traits\BaseDTOTrait;
+use Illuminate\Support\Facades\Validator; 
+use App\Exceptions\Common\RuleException; 
+use App\Rules\Pub\Required;
+use App\Rules\Pub\Numeric;
+use App\Rules\Pub\CheckUnique;
+use App\Rules\Pub\CheckString;
+use App\Rules\Pub\CheckBetween;
+use App\Rules\Pub\CheckArray;
+use App\Rules\Pub\FormatTime;
+use App\Rules\Pub\ChineseCodeNumberLine;
+
+/**
+ * 为了方便前端typescript推倒类型,约束如下:
+ * 1前端的所有类型直接在DocParams注解中指定
+ * 2类型约定: 基础类型 只有UidType(雪花id),CascaderArrayType(带cascader字样表示级联数组),number,string,数组只有 number[],string[]和UidType[], 其余类型只要是枚举全部用首字母大写开头+Type定义为联合类型,前端弃用枚举,改用联合类型替代
+ * 3 DocParams注解中,如果有delete=1 表示前端类型并不需要这个字段,只是后端为了兼容处理,追加了这个字段,不是直接传递的,一般是根据其他属性处理完后赋值用的
+ * @see \App\Http\Controllers\{{ path }}\{{ model-name }}Controller
+ */
+#[DocNote('DTO')]
+class DummyClass
+{
+    use BaseDTOTrait;
+
+    #[DocParams('雪花id',['required'=>1,'type'=>'UidType'])]
+    public ?int $replace_uid = 0;
+	#[DocParams('原始手机号',['required'=>1,'type'=>'string'])]
+    public string $phone = '';
+	#[DocParams('AES加密手机号',['required'=>0,'type'=>'string','delete'=>1])]
+	public ?string $phone_cipher = '';
+	#[DocParams('HASH加密手机号',['required'=>0,'type'=>'string','delete'=>1])]
+	public ?string $phone_hash = '';
+	#[DocParams('脱敏手机号',['required'=>0,'type'=>'string','delete'=>1])]
+	public ?string $phone_mask = '';
+    #[DocParams('名称',['required'=>1,'type'=>'string'])]
+    public ?string $name = '';
+	#[DocParams('编码',['required'=>0,'type'=>'string'])]
+    public ?string $code = '';
+    #[DocParams('类型',['required'=>1,'type'=>'{{ model-name }}Type'])]
+    public ?int $type = 10;
+	#[DocParams('备注',['required'=>0,'type'=>'string'])]
+    public ?string $note = '';
+	#[DocParams('排序',['required'=>0,'type'=>'number'])]
+    public ?int $sort = 100;
+    #[DocParams('地区分类级联',['required'=>1,'type'=>'CascaderArrayType'])]
+    public array $region_cascader_array = [];
+	#[DocParams('地区分类级联级联json',['required'=>0,'type'=>'string','delete'=>1])]
+    public ?string $region_cascader_json = null;
+	
+    #[DocParams('字段映射,核心约定必须实现')]
+    public function getFieldMap(): array
+    {
+        return ['replace_uid','phone', 'name', 'code', 'type','note','sort','region_cascader_array'];
+    }
+
+    #[DocParams('校验规则')]
+    public function rules(): array
+    {
+		$esIndexName = config('common_es.indices.replace');
+
+        return [
+            'replace_uid' => ['bail', new Required(), new Numeric()],
+			//'phone' => ['bail', new Required(), new CheckString(), new Phone(), new CheckUnique($esIndexName, 'phone')],
+            //'name' => ['bail', new Required(), new CheckString(), new CheckUnique($esIndexName, 'name')],
+            //'code' => ['bail', 'nullable', new CheckString(), new CheckUnique($esIndexName, 'code')],
+            'type' => ['bail', 'nullable', new Numeric()],
+            'note' => ['bail', 'nullable', new CheckString()],
+            'sort' => ['bail', 'nullable', new Numeric()],
+            'region_cascader_array' => ['bail', new Required(), new CheckArray()],
+        ];
+    }
+
+    #[DocParams('验证字段')]
+    public function validate(array $data): self
+    {
+        $validator = Validator::make($data, $this->rules(), []);
+        $validated = $validator->validated();
+
+        $requiredFields = ['replace_uid', 'name','type', 'region_cascader_array'];
+		
+        foreach ($requiredFields as $field) {
+            if (!isset($validated[$field])) {
+                throw new RuleException('RuleRequiredError', $field);
+            }
+        }
+
+        $this->fill($validated);
+        $this->formatFields();
+
+        return $this;
+    }
+
+    #[DocParams('格式化|过滤|处理字段')]
+    public function formatFields(): self
+    {
+        foreach ($this->getFieldMap() as $field) {
+            $this->$field = f($this->$field);
+        }
+
+		if(!empty($this->region_cascader_array)){
+			$this->region_cascader_json = json_encode($this->region_cascader_array);
+
+		}
+
+		$aesKey = config('common.aes.key');
+
+		if($this->phone){
+			
+			$this->phone_cipher = AESFacade::encrypt($this->phone, $aesKey);
+			$this->phone_hash = make_hash_pass($this->phone);
+			$this->phone_mask = mask_string($this->phone, 3, 4);
+		}
+
+        return $this;
+    }
+}

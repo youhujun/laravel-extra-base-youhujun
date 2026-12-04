@@ -1,0 +1,954 @@
+<?php
+
+namespace DummyNamespace;
+
+//laravel
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\Storage;
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+use App\Facades\Common\V1\Es\EsQueryFacade;
+use App\Facades\Common\V1\Shard\ShardHelperFacade;
+use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
+use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
+use App\Services\Facade\Traits\V1\Es\EsAlwaysService;
+use App\Exceptions\Admin\CommonException;
+use App\Events\Admin\CommonEvent;
+//DTO
+use App\DTOs\{{ path }}\{{ model-name }}\Get{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Update{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Disable{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Delete{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\MultipleDisable{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\MultipleDelete{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Default{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Find{{ model-name }}DTO;
+
+use App\DTOs\Contracts\V1\{{ path }}\{{ model-name }}\DO{{ model-name }}HandleContractDTO;
+//模型
+use App\Models\LaravelFastApi\V1\{{ path }}\{{ model-name }};
+use App\Models\LaravelFastApi\V1\Admin\Admin;
+//resource
+use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Resource;
+use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Collection;
+//契约
+use App\Contracts\V1\{{ path }}\{{ model-name }}\Do{{ model-name }}HandlerContract;
+//队列 示例中没有队列,特殊情况需要异步处理的使用Job队列
+
+/**
+ * @see \App\Http\Controllers\{{ path }}\{{ model-name }}\{{ model-name }}Controller
+ * @see \App\Facades\{{ path }}\{{ model-name }}\Admin{{ model-name }}Facade
+ */
+#[DocNote('门面服务')]
+class DummyClass
+{
+	use EsAlwaysService;
+
+	#[DocParams('测试方法')]
+	public function test()
+	{
+		echo "DummyClass test";
+	}
+
+	#[DocNote('excel表格导入导出使用')]
+	protected  static string $storage_public_path = DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR;
+
+	#[DocNote('es最大查询数量')]
+	protected const ES_MAX_RESULT = 'common_es.max_result_window';
+
+	#[DocNote('替换ES索引')]
+	protected const ES_REPLACE_INDEX = 'common_es.indices.replce';
+
+	#[DocNote('ES关联索引')]
+	protected const ES_UNION_INDEX = 'common_es.indices.union';
+
+	#[DocNote('排序映射')]
+	protected static array $sortMapArray = [
+		'1' => ['created_time', 'asc'],
+		'2' => ['created_time', 'desc'],
+	];
+
+	#[DocNote('搜索映射')]
+	protected static array $searchItemMapArray = [
+		'phone',
+	];
+
+	#[DocParams('excel批量导入数据', ['path' => ['type' => 'string', 'note' => '文件路径'], 'return' => ['type' => 'void']])]
+	public function importData(string $path): bool
+	{
+		$result = 0;
+
+		$exists = Storage::disk('public')->exists($path);
+
+		if ($exists) {
+			ExcelFacade::initReadExcel(storage_path(self::$storage_public_path . $path));
+
+			ExcelFacade::setWorkSheet(0);
+
+			$excelData = ExcelFacade::getDataByRow();
+
+			array_shift($excelData);
+
+			$insertDataArray = [];
+
+			foreach ($excelData as $value) {
+				$insertDataArray[] =
+					[
+						'{{ lower-case-model }}_name' => $value[0],
+						'{{ lower-case-model }}_code' => empty($value[1]) ? null : $value[1],
+						'is_default' => empty($value[2]) ? 0 : $value[2],
+						'sort' => empty($value[3]) ? 100 : $value[3]
+					];
+			}
+
+			DB::beginTransaction();
+
+			$maxBefore = Replce::max('id');
+			$result = Replce::insert($insertDataArray);
+			$maxAfter = Replce::max('id');
+
+			// 区间 ID 就是这批插入的数据
+			$id_array = range($maxBefore + 1, $maxAfter);
+
+			if (!$result) {
+				plog(['error' => '替换导入数据失败', '$result' => $result, '$insertDataArray' => $insertDataArray, '$path' => $path], 'DummyClass', 'importDataError');
+
+				DB::rollBack();
+			}
+
+			${{ lower-case-model }}Collection = Replce::whereIn('id', $id_array)->get();
+
+			$indexName = config(self::ES_REPLACE_INDEX);
+
+			$insertDataArray = [];
+
+			foreach (${{ lower-case-model }}Collection as ${{ lower-case-model }}Object) {
+				$insertDataArray[] = [
+					'_docId' => ${{ lower-case-model }}Object->id,
+					'id' => ${{ lower-case-model }}Object->id,
+					'{{ lower-case-model }}_name' => ${{ lower-case-model }}Object->{{ lower-case-model }}_name,
+					'{{ lower-case-model }}_code' => ${{ lower-case-model }}Object->{{ lower-case-model }}_code,
+					'is_default' => ${{ lower-case-model }}Object->is_default,
+					'sort' => ${{ lower-case-model }}Object->sort,
+					'created_time' => ${{ lower-case-model }}Object->created_time,
+					'updated_time' => ${{ lower-case-model }}Object->updated_time,
+					'created_at' => ${{ lower-case-model }}Object->created_at,
+					'updated_at' => ${{ lower-case-model }}Object->updated_at,
+					'deleted_at' => ${{ lower-case-model }}Object->deleted_at,
+				];
+			}
+
+			$esResult = EsFacade::batchActDoc($indexName, $insertDataArray);
+
+			if (!isset($esResult['code']) || $esResult['code'] !== 0) {
+				$result = 0;
+				plog(['error' => 'es批量添加替换配置失败', '$esResult' => $esResult, '$insertDataArray' => $insertDataArray, '$path' => $path], 'DummyClass', 'importData');
+
+				DB::rollBack();
+			}
+
+			DB::commit();
+		}
+
+		return $result;
+	}
+
+	#[DocParams('excel批量导出数据', ['{{ lower-case-model }}List' => ['type' => 'array', 'note' => '导出数据,二维数组'], 'return' => ['type' => 'string', 'note' => '导出excel表标题']])]
+	protected function exportData(array ${{ lower-case-model }}ListCollection)
+	{
+		$cloumn = [['账号', '手机号', '昵称', '姓名', '身份证号', '性别', '生日', '说明', '注册时间']];
+
+		$dataArray = [];
+
+		foreach (${{ lower-case-model }}ListCollection as ${{ lower-case-model }}Object) {
+			$listArray = [];
+
+			$listArray[] = ${{ lower-case-model }}Object?->account_name??'';
+			$listArray[] = ${{ lower-case-model }}Object?->phone_mask??'';
+			$listArray[] = ${{ lower-case-model }}Object?->nick_name??'';
+			$listArray[] = ${{ lower-case-model }}Object?->real_name??'';
+			$listArray[] = ${{ lower-case-model }}Object?->id_number_mask??'';
+
+			if (isset(${{ lower-case-model }}Object?->sex)) {
+				$listArray[] = ${{ lower-case-model }}Object?->sex == 1 ? '男' : '女';
+			} else {
+				$listArray[] = '未知';
+			}
+
+			$listArray[] = ${{ lower-case-model }}Object?->solar_birthday_at??'';
+			$listArray[] = ${{ lower-case-model }}Object?->introduction??'';
+			$listArray[] =  ${{ lower-case-model }}Object?->created_at??'';
+
+			$dataArray[] =  $listArray;
+		}
+
+		$title = "替换表" . date('YmdHis');
+
+		$path = self::$storage_public_path . "{{ model-name }}";
+
+		$savePath = storage_path($path);
+
+		ExcelFacade::exportExcelData($cloumn, $dataArray, $title, $savePath);
+
+		return $title;
+	}
+
+	#[DocParams('获取列表', ['requestDTO' => ['type' => '\App\DTOs\{{ path }}\{{ model-name }}\Get{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function get{{ model-name }}(Get{{ model-name }}DTO $requestDTO, ?Admin $adminObject)
+	{
+		$result = ['code'=>10000,'msg'=>'获取失败','error'=>'Get{{ model-name }}Error'];
+
+		$perPage = $requestDTO->pageSize;
+		$currentPage = $requestDTO->currentPage;
+		
+		$max_size = config(self::ES_MAX_RESULT);
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+		// 1. 初始化ES查询构造器
+		$esQuery = EsQueryFacade::index($esIndexName);
+
+		// 默认全局查询未删除
+		$esQuery->whereNull('deleted_at');
+
+		// 模糊搜索（手机号/姓名等）
+		if (isset($requestDTO->findSelectIndex) && isset($requestDTO->find) && !empty($requestDTO->find)) {
+			$findIndex = $requestDTO->findSelectIndex;
+			$findValue = $requestDTO->find;
+			$searchField = self::$searchItemMapArray[$findIndex] ?? '';
+
+			// 配置common.pass_convert_check_array：存放需要【加盐哈希精准检索】的敏感字段
+			$pass_convert_check_array = config('common.pass_convert_check_array');
+			
+			if (in_array($searchField, $pass_convert_check_array)) {
+
+				$findValueHash = make_hash_pass($findValue);
+				
+				$esQuery->where($searchField.'_hash', $findValueHash);
+			}else{
+				$esQuery->whereLike($searchField, $findValue);
+
+			}
+		}
+
+		// 时间范围
+		if (isset($requestDTO->timeRange) && \count($requestDTO->timeRange)) {
+			$startTime = strtotime($requestDTO->timeRange[0]);
+			$endTime = strtotime($requestDTO->timeRange[1]);
+			$esQuery->whereBetween('created_time', [$startTime, $endTime]);
+		}
+
+		//排序
+		if (isset($requestDTO->sortType)) {
+			$sortType = $requestDTO->sortType;
+
+			$esQuery->orderBy(self::$sortMapArray[$sortType][0], self::$sortMapArray[$sortType][1]);
+		}
+
+		// 导出逻辑（完全按你的真实业务）
+
+		$download = null;
+
+		if (isset($requestDTO->isExport) && $requestDTO->isExport == 1) {
+			if ($requestDTO->exportType) {
+				$title = '';
+				// 本页导出
+				if ($requestDTO->exportType == 1) {
+					// 直接用已配置的 esQuery get()
+					$exportColelction = $esQuery->page($currentPage, $perPage)->get();
+					$title = $this->exportData($exportColelction); // 直接下载，中断，不回头
+				}
+
+				$maxExportAll = 50000;
+				$totalCount = $esQuery->count(false);
+
+				// 全部导出
+				if ($requestDTO->exportType == 2) {
+					if ($totalCount > $maxExportAll) {
+						return ['code' => 10000, 'msg' => "数据超过{$maxExportAll}条，请缩小筛选条件再导出"];
+					}
+					// 不带分页，get() 自动用 10000 兜底
+					$exportColelction = $esQuery->get();
+					$title = $this->exportData($exportColelction); // 直接下载，中断
+				}
+
+				$exists = Storage::disk('public')->exists("excel/{$title}.xlsx");
+
+				if ($exists) {
+					$download = asset("storage/excel/{$title}.xlsx");
+				}
+
+				if ($download) {
+					$result = ['code' => 0, 'msg' => '获取替换列表成功!', 'download' => $download];
+				} else {
+					$result = ['code' => 10000, 'msg' => '获取替换列表失败!'];
+				}
+				return $result;
+			}
+		}
+
+		// 执行分页查询（返回Laravel标准分页对象）
+		$paginator = $esQuery->page($currentPage, $perPage)->paginate();
+
+		//处理关联数据 
+		$collection = collect($paginator->items());
+
+		$esUnionCollection = $this->getUnionCollection($collection);
+
+		$orginCollection = $this->getOriginUnionCollection($collection);
+
+		$relateMapCollection = collect(['union'=>$esUnionCollection,'origin'=>$orginCollection]);
+
+		//p($paginator);
+		$result = new Es{{ model-name }}Collection($paginator, ['code' => 0, 'msg' => '获取列表成功!'], $relateMapCollection, $download);
+
+		return $result;
+	}
+
+	#[DocParams('添加', ['requestDTO' => ['type' => '\App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function add{{ model-name }}(Add{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		$result = ['code'=>10000,'msg'=>'添加失败','error'=>'Add{{ model-name }}Error'];
+
+		DB::beginTransaction();
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+		
+
+		// 分片业务UID 根据分库分表自行调整
+		$bussiness_uid = 0;
+
+		${{ lower-case-model }}_uid =  get_snow_flake_id();
+
+		$insertDataArray = [];
+
+		foreach ($requestDTO as $key => $value) {
+			if (isset($value)) {
+				$insertDataArray[$key] = $value;
+			}
+		}
+
+		$insertDataArray['{{ lower-case-model }}_uid'] = ${{ lower-case-model }}_uid;
+		$insertDataArray['bussiness_uid'] = $bussiness_uid;
+		
+
+		${{ lower-case-model }}Object = ShardHelperFacade::createWithShard({{ model-name }}::class, $bussiness_uid, $insertDataArray);
+
+		if (!isset(${{ lower-case-model }}Object->biz_id)) {
+			throw new CommonException(['code'=>10000,'msg'=>'添加失败','error'=>'Add{{ model-name }}Error']);
+		}
+
+		//es处理 复杂业务放置到Event中处理
+		
+		$esHas = es_check_data_exist($esIndexName,'{{ lower-case-model }}_uid',${{ lower-case-model }}_uid);
+
+		if(!$esHas){
+			$configKey = get_shard_config_key();
+
+			$esInsertDataArray = [];
+
+			foreach (${{ lower-case-model }}Object->toArray() as $key => $value) {
+				$esInsertDataArray[$key] = $value;
+			}
+
+			$configKey = get_shard_config_key();
+
+			$esInsertDataArray['_docId'] = ${{ lower-case-model }}Object->biz_id;
+			$esInsertDataArray['shard_key'] = ${{ lower-case-model }}Object->shard_key;
+			$esInsertDataArray['shard_db'] = ShardFacade::getDbName(${{ lower-case-model }}Object->biz_id, $configKey);
+			$esInsertDataArray['shard_table'] = ShardFacade::getTableName(${{ lower-case-model }}Object->biz_id, '{{ lower-case-model }}', $configKey);
+
+
+
+			$esResult = EsFacade::createDoc($esIndexName, $esInsertDataArray, ${{ lower-case-model }}Object->biz_id);
+
+			if (!isset($esResult['code']) || $esResult['code'] !== 0) {
+				plog(['error' => 'es添加失败', '$esResult' => $esResult, '$esInsertDataArray' => $esInsertDataArray, '$adminObject' => $adminObject, '${{ lower-case-model }}Object' => ${{ lower-case-model }}Object], 'DummyClass', 'add{{ model-name }}Error');
+				throw new CommonException(['code'=>10000,'msg'=>'es添加失败','error'=>'EsAdd{{ model-name }}Error']);
+			}
+
+		}
+
+		//契约插件
+		$businessDTO = new DO{{ model-name }}HandleContractDTO();
+		$businessDTO->${{ lower-case-model }}Object = ${{ lower-case-model }}Object;
+		$businessDTO->adminObject = $adminObject;
+
+		app(Do{{ model-name }}HandlerContract::class)->handle($businessDTO);
+
+		CommonEvent::dispatch($adminObject, $requestDTO, ['code'=>10000,'info'=>'添加','event'=>'Add{{ model-name }}']);
+
+		DB::commit();
+
+		$result = code(['code' => 0, 'msg' => '添加成功!']);
+		return $result;
+	}
+
+	#[DocParams('关联批量添加', ['requestDTO' => ['type' => '\App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function bind{{ model-name }}(Add{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		//这行情况一般跟树形系统配置关联
+		$result = ['code'=>10000,'msg'=>'关联失败','error'=>'Bind{{ model-name }}Error'];
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+		$system_config_id = $requestDTO->system_config_id??0;
+		$business_uid = $requestDTO->business_uid??0;
+
+		// $this->init(new {{ model-name }},$esIndexName);
+
+		$systemConfigIdArray = [];
+
+		$systemConfigDataArray = $this->getAllChildren($system_config_id);
+
+		$systemConfigIdArray = $systemConfigDataArray['idDataArray'];
+
+		//补上当前产品分类
+		array_unshift($systemConfigIdArray, $system_config_id);
+
+		$insertData = [];
+
+		$system_business_uid = get_system_shop_uid();
+
+		foreach ($systemConfigIdArray as $key => $systemConfigId) {
+			$insertData[$key] = [
+				'{{ lower-case-model }}_uid' => get_snow_flake_id(),
+				'system_config_id' => $systemConfigId,
+				'bussiness_reuqest_uid' => $business_uid,
+				'bussiness_uid' => $system_business_uid,
+				'is_default' => 1,
+				'sort' => 100,
+				'created_time' => time(),
+				'created_at' => get_now_date_time(),
+				'updated_at' => null,
+				'updated_time' => 0,
+				'deleted_at' => null
+			];
+		}
+
+		$bindResult = ShardHelperFacade::insertBatchWithShard({{ model-name }}::class, $insertData, 'bussiness_uid');
+
+		if (!$bindResult) {
+			throw new CommonException(['code'=>10000,'msg'=>'绑定失败','error'=>'Bind{{ model-name }}Error']);
+		}
+
+		$esUnionsIndexName = config(self::ES_REPLACE_INDEX);
+
+		$esBatchDataArray = [];
+
+		$configKey = get_shard_config_key();
+
+		foreach ($insertData as $key => $insertDataItem) {
+			$esBatchDataArray[$key] = [
+				'_docId' => $insertDataItem['{{ lower-case-model }}_uid'],
+				'shard_key' => ShardFacade::getShardKey($insertDataItem['bussiness_uid'], $configKey),
+				'shard_db' => ShardFacade::getDbName($insertDataItem['bussiness_uid'], $configKey),
+				'shard_table' => ShardFacade::getTableName($insertDataItem['bussiness_uid'], '{{ lower-case-model }}', $configKey),
+				'{{ lower-case-model }}_uid' => $insertDataItem['{{ lower-case-model }}_uid'],
+				'system_config_id' => $insertDataItem['system_config_id'],
+				'bussiness_reuqest_uid' => $insertDataItem['bussiness_reuqest_uid'],
+				'bussiness_uid' => $insertDataItem['bussiness_uid'],
+				'is_default' => $insertDataItem['is_default'],
+				'sort' => $insertDataItem['sort'],
+				'created_at' => $insertDataItem['created_at'],
+				'created_time' => $insertDataItem['created_time'],
+				'updated_at' => null,
+				'updated_time' => 0,
+				'deleted_at' => null
+			];
+		}
+
+		$esResult = EsFacade::batchActDoc($esUnionsIndexName, $esBatchDataArray);
+
+		if (!isset($esResult['code']) || $esResult['code'] !== 0) {
+			plog(['error' => 'es批量分类关联失败', '$esResult' => $esResult, '$esBatchDataArray' => $esBatchDataArray, '$adminObject' => $adminObject], 'DummyClass', 'bind{{ model-name }}Error');
+			throw new CommonException(['code'=>10000,'msg'=>'es绑定失败','error'=>'EsBind{{ model-name }}Error']);
+		}
+
+		CommonEvent::dispatch($adminObject, $requestDTO, ['code'=>10000,'info'=>'es绑定','event'=>'Bind{{ model-name }}']);
+
+		$result = code(['code' => 0, 'msg' => '绑定成功']);
+
+		return $result;
+	}
+
+	#[DocParams('更新', ['requestDTO' => ['type' => 'App\DTOs\{{ path }}\{{ model-name }}\Update{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function update{{ model-name }}(Update{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		$result = ['code'=>10000,'msg'=>'更新失败','error'=>'Update{{ model-name }}Error'];
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+		${{ lower-case-model }}_uid = $requestDTO?->{{ lower-case-model }}_uid??0;
+
+		//先从es查询
+		$es{{ model-name }}Object = EsQueryFacade::index($esIndexName)->whereNull('deleted_at')->where('{{ lower-case-model }}_uid', ${{ lower-case-model }}_uid)->get()->first();
+
+		//降级熔断
+		if (!isset($es{{ model-name }}Object->{{ lower-case-model }}_uid)) {
+			throw new CommonException(['code'=>10000,'msg'=>'es数据不存在','error'=>'EsServiceBusyError']);
+		}
+
+		${{ lower-case-model }}Object = {{ model-name }}::queryByShard($es{{ model-name }}Object->business_uid)->where('{{ lower-case-model }}_uid', ${{ lower-case-model }}_uid)->first();
+
+		if (!isset(${{ lower-case-model }}Object->biz_id)) {
+			throw new CommonException(['code'=>10000,'msg'=>'数据不存在','error'=>'ThisDataNotExistsError']);
+		}
+
+		$updateDataArray = [];
+
+		foreach ($requestDTO as $key => $value) {
+			$updateDataArray[$key] = $value;
+		}
+
+		$updateDataArray['updated_at'] = get_now_date_time();
+		$updateDataArray['updated_time'] = time();
+		
+		$updateResult = ${{ lower-case-model }}Object->updateWithShard($updateDataArray);
+
+		if (!$updateResult) {
+			throw new CommonException(['code'=>10000,'msg'=>'更新失败','error'=>'Update{{ model-name }}Error']);
+		}
+
+		${{ lower-case-model }}Object = ${{ lower-case-model }}Object->fresh();
+
+		//es同步 复杂业务放置到Event中处理
+		$esResult = EsFacade::updateDoc($esIndexName, ${{ lower-case-model }}Object->biz_id, $updateDataArray);
+
+		if (!isset($esResult['code']) || $esResult['code'] != 0) {
+			plog(['info' => 'EsUpdate{{ model-name }}Error', '$esResult' => $esResult], 'DummyClass', 'update{{ model-name }}');
+			throw new CommonException(['code'=>10000,'msg'=>'es更新失败','error'=>'EsUpdate{{ model-name }}Error']);
+		}
+
+		CommonEvent::dispatch($adminObject, $requestDTO, ['code'=>10000,'info'=>'更新','event'=>'Update{{ model-name }}']);
+
+		$result = code(['code' => 0, 'msg' => '更新成功!']);
+
+		return $result;
+	}
+
+	#[DocParams('删除', ['requestDTO' => ['type' => 'App\DTOs\{{ path }}\{{ model-name }}\Delete{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function delete{{ model-name }}(Delete{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		$result = ['code'=>10000,'msg'=>'删除失败','error'=>'Delete{{ model-name }}Error'];
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+		${{ lower-case-model }}_uid = $requestDTO?->{{ lower-case-model }}_uid??0;
+
+		//系统级数据不可以删除
+		$max_size = config(self::ES_MAX_RESULT);
+		$system{{ model-name }}UidArray = EsQueryFacade::index($esIndexName)->limit($max_size)->whereIn('field', ['value'])->get()->pluck('{{ lower-case-model }}_uid')->toArray();
+
+		//检测
+		$checkResult = in_array(${{ lower-case-model }}_uid, $system{{ model-name }}UidArray);
+
+		if ($checkResult) {
+			throw new CommonException(['code'=>10000,'msg'=>'系统数据不可以删除','error'=>'DeleteSystem{{ model-name }}Error']);
+		}
+
+		$es{{ model-name }}Object = EsQueryFacade::index($esIndexName)->where('{{ lower-case-model }}_uid', ${{ lower-case-model }}_uid)->get()->first();
+
+		//降级熔断
+		if (!isset($es{{ model-name }}Object->{{ lower-case-model }}_uid)) {
+			throw new CommonException(['code'=>10000,'msg'=>'es数据不存在','error'=>'ServiceBusyError']);
+		}
+
+		${{ lower-case-model }}Object = {{ model-name }}::queryByShard($es{{ model-name }}Object->business_uid)->where('{{ lower-case-model }}_uid', ${{ lower-case-model }}_uid)->first();
+
+		if (!${{ lower-case-model }}Object) {
+			throw new CommonException(['code'=>10000,'msg'=>'数据不存在','error'=>'ThisDataNotExistsError']);
+		}
+
+		$updateDataArray = ['deleted_at' => get_now_date_time()];
+
+		${{ lower-case-model }}UpdateResult = ${{ lower-case-model }}Object->updateWithShard($updateDataArray);
+
+		if (!${{ lower-case-model }}UpdateResult) {
+			throw new CommonException(['code'=>10000,'msg'=>'删除失败','error'=>'Delete{{ model-name }}Error']);
+		}
+
+		${{ lower-case-model }}Object = ${{ lower-case-model }}Object->fresh();
+
+		//es处理 复杂业务放置到Event中处理
+		$updateDataArray = [
+			'deleted_at' => \get_now_date_time(),
+			'updated_time' => ${{ lower-case-model }}Object->updated_time,
+			'updated_at' => ${{ lower-case-model }}Object->updated_at,
+		];
+
+		$esResult = EsFacade::updateDoc($esIndexName, ${{ lower-case-model }}Object->biz_id, $updateDataArray);
+
+		if (!isset($esResult['code']) || $esResult['code'] !== 0) {
+			plog(['error' => 'es删除失败', '$esResult' => $esResult, '$updateDataArray' => $updateDataArray, '$adminObject' => $adminObject, '${{ lower-case-model }}Object' => ${{ lower-case-model }}Object], 'DummyClass', 'delete{{ model-name }}Error');
+			throw new CommonException(['code'=>10000,'msg'=>'es删除失败','error'=>'EsDelete{{ model-name }}Error']);
+		}
+
+
+		CommonEvent::dispatch($adminObject, $requestDTO,['code'=>10000,'info'=>'删除','event'=>'Delete{{ model-name }}']);
+
+		$result = code(['code' => 0, 'msg' => '删除成功!']);
+
+		return $result;
+	}
+
+	#[DocParams('批量删除', ['requestDTO' => ['type' => '\App\DTOs\{{ path }}\{{ model-name }}\MultipleDelete{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function multipleDelete{{ model-name }}(MultipleDelete{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		$result = ['code'=>10000,'msg'=>'批量删除失败','error'=>'MultipleDelete{{ model-name }}Error'];
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+		$select_uid_array = $requestDTO->select_uid_array;
+
+		//系统数据不可以删除
+		$max_size = config(self::ES_MAX_RESULT);
+		$system{{ model-name }}UidArray = EsQueryFacade::index($esIndexName)->orWhere('field', 'value')->orWhere('field', 'value')->orWhere('field', 'value')->limit($max_size)->get()->pluck('{{ lower-case-model }}_uid')->toArray();
+
+		//取交集
+		$intersection = array_intersect($system{{ model-name }}UidArray, $select_uid_array);
+
+		if (!empty($intersection)) {
+			throw new CommonException(['code'=>10000,'msg'=>'系统数据不可以删除','error'=>'MultipleDeleteSystem{{ model-name }}Error']);
+		}
+
+		if (count($select_uid_array)) {
+
+			${{ lower-case-model }}Colelction = EsQueryFacade::index($esIndexName)->whereIn('{{ lower-case-model }}_uid', $select_uid_array)->get();
+
+			//映射容器数组
+			$mapGroup = [];
+
+			foreach (${{ lower-case-model }}Colelction as ${{ lower-case-model }}Object) {
+				$mapGroup[${{ lower-case-model }}Object->business_uid][] = ${{ lower-case-model }}Object->{{ lower-case-model }}_uid;
+			}
+
+			foreach ($mapGroup as $business_uid => ${{ lower-case-model }}_uid_array) {
+				foreach (${{ lower-case-model }}_uid_array as ${{ lower-case-model }}_uid) {
+
+					//数据格式
+					//['business_uid'=>'{{ lower-case-model }}_uid'];
+					${{ lower-case-model }}Object = {{ model-name }}::queryByShard($business_uid)->where('{{ lower-case-model }}_uid', ${{ lower-case-model }}_uid)->first();
+					if (!${{ lower-case-model }}Object) {
+						// 跳过不存在/已禁用的
+						continue;
+					}
+					${{ lower-case-model }}Object->updateWithShard([
+						'deleted_at' => \get_now_date_time(),
+					]);
+
+					//es更新 复杂业务放置到Event中处理
+
+					${{ lower-case-model }}Object = ${{ lower-case-model }}Object->fresh();
+
+					$updateDataArray = [
+						'deleted_at' => \get_now_date_time(),
+						'updated_time' => ${{ lower-case-model }}Object->updated_time,
+						'updated_at' => ${{ lower-case-model }}Object->updated_at,
+					];
+
+					$esResult = EsFacade::updateDoc($esIndexName, ${{ lower-case-model }}Object->biz_id, $updateDataArray);
+
+					if (!isset($esResult['code']) || $esResult['code'] !== 0) {
+						plog(['error' => 'es删除失败', '$esResult' => $esResult, '$updateDataArray' => $updateDataArray, '$adminObject' => $adminObject, '${{ lower-case-model }}Object' => ${{ lower-case-model }}Object], 'DummyClass', 'multipleDelete{{ model-name }}Error');
+						continue;
+					}
+				}
+			}
+		}
+
+		CommonEvent::dispatch($adminObject, $requestDTO,['code'=>10000,'info'=>'批量删除','event'=>'MultipleDelete{{ model-name }}']);
+		
+		$result = code(['code' => 0, 'msg' => '批量删除成功!']);
+
+		return $result;
+	}
+
+	#[DocParams('禁用', ['requestDTO' => ['type' => '\App\DTOs\{{ path }}\{{ model-name }}\Disable{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function disable{{ model-name }}(Disable{{ model-name }}DTO  $requestDTO, Admin $adminObject)
+	{
+		$result = ['code'=>10000,'msg'=>'禁用复用失败','error'=>'Disable{{ model-name }}Error'];
+
+		${{ lower-case-model }}_uid = $requestDTO?->{{ lower-case-model }}_uid??0;
+		$status = $requestDTO->status;
+
+		//es同步 复杂业务放置到Event中处理
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+		$esRepalceObject = EsQueryFacade::index($esIndexName)->whereNull('deleted_at')->where('{{ lower-case-model }}_uid',${{ lower-case-model }}_uid)->get()->first();
+
+		if(!isset($esRepalceObject->{{ lower-case-model }}_uid)){
+			throw new CommonException(['code' => 10000, 'msg' => '数据不存在', 'error' => 'EsDataNotExistError']);
+		}
+
+		$checkResult = $this->checkIsSystem{{ model-name }}By{{ model-name }}Uid(${{ lower-case-model }}_uid);
+
+		if ($checkResult) {
+			throw new CommonException(['code'=>10000,'msg'=>'系统数据不可禁用','error'=>'DisableSystem{{ model-name }}Error']);
+		}
+
+		${{ lower-case-model }}Object = {{ model-name }}::queryByShard($esRepalceObject->business_uid)->where('account_status', 1)->first();
+
+		if (!isset(${{ lower-case-model }}Object->biz_id)) {
+			throw new CommonException(['code'=>10000,'msg'=>'数据不存在','error'=>'{{ model-name }}NotExistError']);
+		}
+
+		$updateDataArray = ['status' => $status];
+
+		${{ lower-case-model }}UpdateResult = ${{ lower-case-model }}Object->updateWithShard($updateDataArray);
+
+		if (!${{ lower-case-model }}UpdateResult) {
+			throw new CommonException(['code'=>10000,'msg'=>'禁用复用失败','error'=>'Disable{{ model-name }}Error']);
+		}
+
+		$esResult = EsFacade::updateDoc($esIndexName, ${{ lower-case-model }}Object->biz_id, $updateDataArray);
+
+		if (!isset($esResult['code']) || $esResult['code'] != 0) {
+			plog(['info' => 'EsDisable{{ model-name }}Error', '$esResult' => $esResult], 'DummyClass', 'disable{{ model-name }}');
+		}
+
+		CommonEvent::dispatch($adminObject, $requestDTO, ['code'=>10000,'info'=>'禁用','event'=>'Disable{{ model-name }}']);
+
+		$result = code(['code' => 0, 'msg' => '禁用成功!']);
+
+		return $result;
+	}
+
+
+	#[DocParams('批量禁用', ['requestDTO' => ['type' => '\App\DTOs\{{ path }}\{{ model-name }}\MultipleDisable{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function multipleDisable{{ model-name }}(MultipleDisable{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		$result = ['code'=>10000,'msg'=>'批量禁用复用失败','error'=>'MultipleDisable{{ model-name }}Error'];
+
+		$esIndexNam = config(self::ES_REPLACE_INDEX);
+
+		$select_uid_array = $requestDTO->select_uid_array;
+		$status = $requestDTO->status;
+
+		//如果禁用
+		if (!$status) {
+
+			//注意系统级不可以禁用
+			$system{{ model-name }}UidArray = EsQueryFacade::index($esIndexNam)->whereIn('field', ['value'])->get()->pluck('{{ lower-case-model }}_uid')->toArray();
+
+			//取交集
+			$intersection = array_intersect($system{{ model-name }}UidArray, $select_uid_array);
+
+			if (!empty($intersection)) {
+				throw new CommonException(['code'=>10000,'msg'=>'系统数据不可批量禁用复用','error'=>'MultipleDisableSystemAdminError']);
+			}
+		}
+
+		if (count($select_uid_array)) {
+
+			${{ lower-case-model }}Colelction = EsQueryFacade::index($esIndexNam)->whereIn('{{ lower-case-model }}_uid', $select_uid_array)->get();
+
+			$mapGroup = [];
+
+			foreach (${{ lower-case-model }}Colelction as ${{ lower-case-model }}Object) {
+				$mapGroup[${{ lower-case-model }}Object->business_uid][] = ${{ lower-case-model }}Object->{{ lower-case-model }}_uid;
+			}
+
+			foreach ($mapGroup as $business_uid => ${{ lower-case-model }}_uid_array) {
+				foreach (${{ lower-case-model }}_uid_array as ${{ lower-case-model }}_uid) {
+					${{ lower-case-model }}Object = {{ model-name }}::queryByShard($business_uid)->where('{{ lower-case-model }}_uid', ${{ lower-case-model }}_uid)->where('status', !$status)->first();
+					if (!${{ lower-case-model }}Object) {
+						// 跳过不存在/已禁用的
+						continue;
+					}
+					${{ lower-case-model }}Object->updateWithShard([
+						'status' => $status,
+					]);
+
+					//es处理 复杂业务放置到Event中处理
+
+					${{ lower-case-model }}Object = ${{ lower-case-model }}Object->fresh();
+
+					$updateDataArray = [
+						'status' => ${{ lower-case-model }}Object->status,
+						'updated_time' => ${{ lower-case-model }}Object->updated_time,
+						'updated_at' => ${{ lower-case-model }}Object->updated_at,
+					];
+
+					$esResult = EsFacade::updateDoc($esIndexNam, ${{ lower-case-model }}Object->biz_id, $updateDataArray);
+
+					if (!isset($esResult['code']) || $esResult['code'] !== 0) {
+						plog(['error' => 'es禁用失败', '$esResult' => $esResult, '$updateDataArray' => $updateDataArray, '$adminObject' => $adminObject, '${{ lower-case-model }}Object' => ${{ lower-case-model }}Object], 'DummyClass', 'multipleDisable{{ model-name }}');
+						continue;
+					}
+				}
+			}
+		}
+
+		CommonEvent::dispatch(${{ lower-case-model }}Object, $requestDTO, ['code'=>10000,'info'=>'批量禁用','event'=>'MultipleDisable{{ model-name }}']);
+
+		$result = code(['code' => 0, 'msg' => '批量禁用成功!']);
+
+		return $result;
+	}
+
+	#[DocParams('获取默认选项配合前端', ['requestDTO' => ['type' => '\App\DTOs\{{ path }}\{{ model-name }}\Default{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function default{{ model-name }}(Default{{ model-name }}DTO $requestDTO, ?Admin $adminObject)
+	{
+		$result = ['code'=>10000,'msg'=>'获取默认选项','error'=>'GetDefault{{ model-name }}Error'];
+
+		$account_status = $requestDTO?->account_status??1;
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+		$limit = $requestDTO->limit;
+
+		${{ lower-case-model }}Collection = EsQueryFacade::index($esIndexName)->whereNull('deleted_at')->where('account_status', $account_status)->limit($limit)->orderBy('created_time', 'asc')->get();
+
+		if (!optional(${{ lower-case-model }}Collection)) {
+			throw new CommonException(['code'=>10000,'msg'=>'获取默认选项','error'=>'GetDefault{{ model-name }}Error']);
+		}
+
+		$esUnionCollection = $this->getUnionCollection(${{ lower-case-model }}Collection);
+
+		Es{{ model-name }}Resource::setUnionCollection($esUnionCollection);
+
+		$data['data'] = Es{{ model-name }}Resource::collection(${{ lower-case-model }}Collection);
+
+		$result = code(['code' => 0, 'msg' => '获取默认选项成功!'], $data);
+
+		return  $result;
+	}
+
+
+	#[DocParams('获取默认选项配合前端', ['requestDTO' => ['type' => '\App\DTOs\{{ path }}\{{ model-name }}\Find{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public function find{{ model-name }}(Find{{ model-name }}DTO $requestDTO, ?Admin $adminObject)
+	{
+		$result = ['code'=>10000,'msg'=>'查找选项','error'=>'Find{{ model-name }}Error'];
+
+		$esIndexName = config(self::ES_REPLACE_INDEX);
+
+		$max_size = config(self::ES_MAX_RESULT);
+
+		$esQuery = EsQueryFacade::index($esIndexName);
+
+		$esQuery->setQueryField(['name', 'code'])->orWhereLike('name', $requestDTO->find)
+			->orWhereLike('code', $requestDTO->find);
+
+		${{ lower-case-model }}Collection = $esQuery
+			->limit($max_size)
+			->orderBy('created_time', 'asc')
+			->get()
+			->filter(fn($item) => empty($item->deleted_at))
+			->values();
+
+		if (!optional(${{ lower-case-model }}Collection)) {
+			throw new CommonException(['code'=>10000,'msg'=>'查找选项','error'=>'Find{{ model-name }}Error']);
+		}
+
+		$esUnionCollection = $this->getUnionCollection(${{ lower-case-model }}Collection);
+
+		Es{{ model-name }}Resource::setUnionCollection($esUnionCollection);
+
+		$data['data'] = Es{{ model-name }}Resource::collection(${{ lower-case-model }}Collection);
+
+		$result = code(['code' => 0, 'msg' => '查找选项成功!'], $data);
+
+		return  $result;
+	}
+
+	#[DocParams('获取关联数据集合', ['esCollection' => ['type' => 'Illuminate\Support\Collection', 'note' => '原始数据集合'], 'return' => ['type' => 'Illuminate\Support\Collection', 'note' => '返回格式数据']])]
+	protected function getUnionCollection(Collection $esCollection): Collection
+	{
+		$max_size = config(self::ES_MAX_RESULT);
+
+		$union_uid_array = array_unique($esCollection->pluck('union_uid')->toArray());
+
+		//p($union_uid_array);die;
+
+		$esUnionCollection = collect([]);
+
+		if (count($union_uid_array)) {
+			$esUnionIndexName = config(self::ES_UNION_INDEX);
+
+			$esQuery = EsQueryFacade::index($esUnionIndexName);
+
+			$esUnionCollection = $esQuery->whereNull('deleted_at')->whereIn('union_uid', $union_uid_array)->limit($max_size)->get();
+
+			$esUnionCollection = $esUnionCollection->keyBy('union_uid');
+		}
+
+		return $esUnionCollection;
+	}
+
+	#[DocParams('获取需要内存拼装的数据集合', ['esCollection' => ['type' => 'Illuminate\Support\Collection', 'note' => '原始数据集合'], 'return' => ['type' => 'Illuminate\Support\Collection', 'note' => '处理后的原始数据集合']])]
+	protected function getOriginUnionCollection(Collection $esCollection): Collection
+	{
+		$max_size = config(self::ES_MAX_RESULT);
+
+		//这里根据实际业务需要自行完善补充,下面代码仅为参考示例
+		$resultCollection = $esCollection->keyBy('user_uid');
+
+		$user_uid_array = array_unique($esCollection->pluck('user_uid')->toArray());
+
+		$esUserRoleUnionCollection = collect([]);
+		$esRoleCollection = collect([]);
+
+		if(count($user_uid_array)){
+
+			 $indexName = config(self::ES_UNION_INDEX);
+
+			 $esUserRoleUnionCollection = EsQueryFacade::index($indexName)->whereNull('deleted_at')->whereIn('user_uid', $user_uid_array)->limit($max_size)->get();
+
+
+			 //p($esUserRoleUnionCollection);die;
+
+			 $role_id_array = array_unique($esUserRoleUnionCollection->pluck('role_id')->toArray());
+
+			 $roleIndexName = config(self::ES_UNION_INDEX);
+
+			 if(count($role_id_array)){
+				$esRoleCollection= EsQueryFacade::index($roleIndexName)->whereNull('deleted_at')->whereIn('id', $role_id_array)->get();
+			 }
+		}
+
+		foreach($resultCollection as $user_uid => &$esUserObject){
+			$role_name_array = [];
+
+			foreach ($esUserRoleUnionCollection as $esUserRoleUnionObject) {
+				if($esUserRoleUnionObject->user_uid == $user_uid){
+					$role_id = $esUserRoleUnionObject->role_id;
+
+					$roleObject = $esRoleCollection->where('id', $role_id)->first();
+
+					//p($roleObject);
+					if(isset($roleObject->role_name)){
+						$role_name_array[] = $roleObject->role_name;
+					}
+				}
+			}
+
+			$esUserObject->role_name_array = array_unique($role_name_array);
+		}
+		
+		return $resultCollection;
+	}
+
+	#[DocParams('检查是否为系统替换', ['{{ lower-case-model }}_uid' => ['type' => 'int', 'note' => '替换UID'], 'return' => ['type' => 'bool', 'note' => '是否为系统替换']])]
+	protected function checkIsSystem{{ model-name }}By{{ model-name }}Uid(int ${{ lower-case-model }}_uid)
+	{
+		//这里根据实际业务需要自行完善补充
+		return false;
+	}
+
+	#[DocParams('清理redis缓存', ['return' => ['type' => 'void']])]
+	protected function clear{{ model-name }}RedisCache(): void
+	{
+		//redis缓存处理
+		$redisKey = config('common_redis.{{ lower-case-model }}.key');
+		$redisField = config('common_redis.{{ lower-case-model }}.field');
+		Redis::hdel($redisKey, $redisField);
+
+		// 清除 ES 全量节点中间缓存，确保下次从 ES 重新拉取最新数据
+		$this->clearEsTreeCache();
+	}
+}

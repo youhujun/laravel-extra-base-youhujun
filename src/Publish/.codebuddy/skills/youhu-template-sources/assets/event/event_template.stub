@@ -1,0 +1,53 @@
+<?php
+
+namespace {{ namespace }};
+
+//laravel
+use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PresenceChannel;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+//模型
+use App\Models\LaravelFastApi\V1\User\User;
+use App\Models\LaravelFastApi\V1\Admin\Admin;
+
+#[DocNote('事件')]
+class {{ class }} implements ShouldBroadcast
+{
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+	#[DocNote('用户对象')]
+    public User $userObject;
+	#[DocNote('管理员对象')]
+    public Admin $adminObject;
+    #[DocNote('是否开启事务')]
+    public bool $isTransaction;
+    
+	#[DocParams('Create a new event instance',['userObject'=>['type'=>'App\Models\LaravelFastApi\V1\User\User','note'=>'用户对象'],'adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'isTransaction'=>['type'=>'bool','note'=>'是否开启事务'],'return'=>['type'=>'void','note'=>'void']])]
+    public function __construct(User $userObject,Admin $adminObject,bool $isTransaction = false)
+    {
+        $this->userObject = $userObject;
+        $this->adminObject = $adminObject;
+        $this->isTransaction = $isTransaction;
+    }
+
+	#[DocParams(' 广播事件名称',['return'=>['type'=>'string','note'=>'事件名称']])]
+    public function broadcastAs()
+    {
+        return 'replaceEventName';
+    }
+
+	#[DocParams('Get the channels the event should broadcast on',['return'=>['type'=>'\Illuminate\Broadcasting\Channel|array','note'=>'获取该活动应广播的频道']])]
+    public function broadcastOn()
+    {
+        return new PrivateChannel('channel-name');
+
+		// return new Channel('channel-name');
+    }
+}

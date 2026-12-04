@@ -1,0 +1,32 @@
+<?php
+
+namespace DummyNamespace;
+
+//Laravel
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Redis;
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+//DTO
+use App\DTOs\Contracts\V1\{{ business_path }}\{{ contract_name }}DTO;
+//Contract
+use App\Contracts\{{ base_module }}\V1\{{ business_path }}\{{ contract_name }};
+
+/**
+ * @see App\Contracts\{{ base_module }}\V1\{{ business_path }}\{{ contract_name }}
+ */
+#[DocNote('契约服务')]
+class DummyClass implements {{ contract_name }}
+{
+   #[DocParams('契约回调',['{{ contract_name }}DTO'=>['type'=>'\App\DTOs\Contracts\V1\{{ business_path }}\{{ contract_name }}DTO','note'=>'业务参数DTO'],'return'=>['type'=>'void']])]
+   public function handle({{ contract_name }}DTO $businessContractDTO):void
+   {
+       plog(['info' => '日志消息','{{ contract_name }}DTO' => $businessContractDTO], 'DummyClass', 'handle');
+   }
+}

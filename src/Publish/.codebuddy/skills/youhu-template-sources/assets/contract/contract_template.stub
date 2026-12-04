@@ -1,0 +1,18 @@
+<?php
+
+namespace {{ namespace }};
+
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+use App\DTOs\Contracts\V1\Template\Replace\DoReplaceHandleContractDTO;
+
+/**
+ * @see 基础回调服务路径
+ * @see 插件回调服务路径
+ */
+#[DocNote('插件契约')]
+interface DoReplaceHandlerContract 
+{
+   #[DocParams('契约回调',['businessContractDTO'=>['type'=>'App\DTOs\Contracts\V1\Template\Replace\DoReplaceHandleContractDTO','note'=>'业务DTO'],'return'=>['type'=>'void']])]
+   public function handle(DoReplaceHandleContractDTO $businessContractDTO):void;
+}

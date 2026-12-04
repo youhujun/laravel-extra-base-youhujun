@@ -1,0 +1,61 @@
+<?php
+
+namespace {{ namespace }};
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use App\Jobs\Middleware\RateLimited;
+
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
+use App\Facades\Common\V1\Shard\ShardHelperFacade;
+use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
+use App\Models\LaravelFastApi\V1\User\User;
+use App\Models\LaravelFastApi\V1\Admin\Admin;
+
+#[DocNote('队列')]
+class {{ class }} implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+	#[DocParams('用户对象')]
+    protected User $userObject;
+	#[DocParams('管理员对象')]
+    protected Admin $adminObject;
+   
+	#[DocParams('任务尝试次数', ['tries' => ['type' => 'integer', 'default' =>5]])]
+    public $tries = 5;
+
+	#[DocParams('The number of seconds to wait before retrying the job.', ['backoff' => ['type' => 'integer', 'default' =>3]])]
+    public $backoff = 3;
+
+	#[DocParams('任务失败前允许的最大异常数', ['maxExceptions' => ['type' => 'integer', 'default' =>3]])]
+    public $maxExceptions = 3;
+
+	#[DocParams('果任务的模型不再存在，则删除该任务', ['deleteWhenMissingModels' => ['type' => 'bool', 'default' =>true]])]
+    public $deleteWhenMissingModels = true;
+    
+	#[DocParams('Create a new job instance.', ['userObject' => ['type' => 'App\Models\LaravelFastApi\V1\User\User', 'note' =>'用户对象'],'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' =>'管理员对象'],'return' => ['type' => 'void']])]
+    public function __construct(User $userObject,Admin $adminObject)
+    {
+        $this->userObject = $userObject;
+		$this->adminObject = $adminObject;
+    }
+
+    #[DocParams('Execute the job',['return'=>['type'=>'void']])]
+    public function handle(): void
+    {
+        //
+    }
+
+	#[DocParams('限流中间件',['return'=>['type'=>'RateLimited','note'=>'限流中间件']])]
+    public function middleware()
+    {
+        return [new RateLimited];
+    }
+}
