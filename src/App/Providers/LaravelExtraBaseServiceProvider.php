@@ -6,7 +6,7 @@
  * @Author: youhujun 2900976495@qq.com
  * @Date: 2024-02-13 16:10:12
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-04 07:35:37
+ * @LastEditTime: 2026-12-04 21:45:28
  * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/App/Providers/LaravelExtraBaseServiceProvider.php
  */
 
@@ -27,6 +27,7 @@ class LaravelExtraBaseServiceProvider extends ServiceProvider
     #[DocParams('注册服务，合并配置文件与注册中间件别名', ['return' => ['type' => 'void', 'note' => '']])]
     public function register()
     {
+		//合并配置
 		$this->mergeConfig();
     }
 
@@ -89,14 +90,21 @@ class LaravelExtraBaseServiceProvider extends ServiceProvider
     protected function mergeConfig()
     {
 		//自定义配置文件
-		$this->mergeConfigFrom(
-			config_path('custom/custom.php'),
-			'custom',
-		);
+		if(config('help.laravel_extra_base_publish')){
+			
+			$this->mergeConfigFrom(
+				config_path('custom/custom.php'),
+				'custom',
+			);
+
+			$this->mergeCommonConfig();
+			$this->mergeAdminConfig();
+			$this->mergePhoneConfig();
+		}
+
+		
         
-		$this->mergeCommonConfig();
-		$this->mergeAdminConfig();
-		$this->mergePhoneConfig();
+		
         
     }
 

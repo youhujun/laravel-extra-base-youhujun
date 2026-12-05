@@ -5,7 +5,7 @@
  * @Author: YouHuJun
  * @Date: 2022-02-12 10:43:36
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-04 07:08:46
+ * @LastEditTime: 2026-12-04 18:25:33
  */
 
 namespace YouHuJun\LaravelExtraBase\App\Providers;
@@ -121,6 +121,8 @@ class PublishServiceProvider extends ServiceProvider
         //初始化
         $this->publishes([
             //发布配置文件
+			__DIR__.'/../../Publish/config/help.php' => config_path('help.php'),
+
             __DIR__.'/../../Publish/config/image.php' => config_path('image.php'),
            
             __DIR__.'/../../Publish/config/custom' => config_path('custom'),
@@ -128,6 +130,7 @@ class PublishServiceProvider extends ServiceProvider
 
         //覆盖
         $this->publishes([
+			__DIR__.'/../../Publish/config/help.php' => config_path('help.php'),
             __DIR__.'/../../Publish/config/image.php' => config_path('image.php'),
             __DIR__.'/../../Publish/config/custom' => config_path('custom'),
         ], 'config');
