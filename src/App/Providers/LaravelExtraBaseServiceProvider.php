@@ -6,7 +6,7 @@
  * @Author: youhujun 2900976495@qq.com
  * @Date: 2024-02-13 16:10:12
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-04 21:45:28
+ * @LastEditTime: 2026-12-05 20:56:15
  * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/App/Providers/LaravelExtraBaseServiceProvider.php
  */
 
@@ -96,6 +96,12 @@ class LaravelExtraBaseServiceProvider extends ServiceProvider
 				config_path('custom/custom.php'),
 				'custom',
 			);
+
+			//youhujun配置文件
+            $this->mergeConfigFrom(
+                config_path('custom/laravel-extra-base/laravel_extra_base.php'),
+                'laravel_extra_base'
+            );
 
 			$this->mergeCommonConfig();
 			$this->mergeAdminConfig();
