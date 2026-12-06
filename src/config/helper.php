@@ -6,7 +6,7 @@
  * @Author: youhujun youhu8888@163.com & xueer
  * @Date: 2026-01-19 11:48:09
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-06 15:07:55
+ * @LastEditTime: 2026-12-06 15:51:27
  * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/config/helper.php
  * Copyright (C) 2026 youhujun & xueer. All rights reserved.
  */
@@ -81,6 +81,34 @@ if (!function_exists('append_config_item')) {
         $content = substr($content, 0, $pos) . $item . "\n" . substr($content, $pos);
 
         file_put_contents($configFile, $content);
+        return true;
+    }
+}
+
+if (!function_exists('append_env_item')) {
+    #[DocParams('向 .env 文件幂等追加配置项', ['detectKey' => ['type' => 'string', 'note' => '用于幂等检测的 key（可带可不带 =），如 APP_VERSION'], 'content' => ['type' => 'string', 'note' => '要追加的内容（可多行、可含注释），如 "#app版本号\nAPP_VERSION=v1"'], 'envFile' => ['type' => 'string', 'note' => 'env 文件路径，默认 base_path(\'.env\')'], 'return' => ['type' => 'bool', 'note' => 'true=已追加；false=已存在 / 文件不存在']])]
+    function append_env_item(string $detectKey, string $content, string $envFile = ''): bool
+    {
+        $envFile = $envFile ?: base_path('.env');
+
+        if (!is_file($envFile)) {
+            return false;
+        }
+
+        $envContent = file_get_contents($envFile);
+
+        // 容错：去掉可能传入的 =，统一用 key= 检测
+        $detectKey = rtrim($detectKey, '=');
+
+        // 检测 key 是否已存在（带 = 号，避开注释里的同名文本）
+        if (str_contains($envContent, $detectKey . '=')) {
+            return false;
+        }
+
+        // 追加：统一前后换行，去掉内容首尾多余换行
+        $append = "\n" . trim($content, "\n") . "\n";
+        file_put_contents($envFile, $append, FILE_APPEND);
+
         return true;
     }
 }
