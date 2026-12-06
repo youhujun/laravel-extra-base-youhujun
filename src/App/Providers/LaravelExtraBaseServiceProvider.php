@@ -6,7 +6,7 @@
  * @Author: youhujun 2900976495@qq.com
  * @Date: 2024-02-13 16:10:12
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-05 20:56:15
+ * @LastEditTime: 2026-12-06 11:48:01
  * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/App/Providers/LaravelExtraBaseServiceProvider.php
  */
 
@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Config;
+use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
+use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
 //注解
 use YouHuJun\LaravelExtraBase\App\Attributes\Common\DocNote;
 use YouHuJun\LaravelExtraBase\App\Attributes\Common\DocParams;
@@ -43,6 +46,27 @@ class LaravelExtraBaseServiceProvider extends ServiceProvider
 
         //记录sql日志
         $this->logSql();
+
+		if(config('help.laravel_extra_base_publish')){
+			 // 全局初始化ShardFacade配置（只执行一次，所有地方复用）
+            ShardFacade::setMultiConfig('laravel_extra_base', [
+                'db_count' => Config::get('laravel_extra_base.shard.db_count', 1),
+                'table_count' => Config::get('laravel_extra_base.shard.table_count', 1),
+                'db_prefix' => Config::get('laravel_extra_base.shard.db_prefix', 'ds_'),
+                'default_db' => Config::get('laravel_extra_base.shard.default_db', 'ds_0'),
+            ]);
+		}
+
+
+		if(config('laravel_extra_base.runing')){
+			 // 全局初始化 es
+            EsFacade::init(
+                config('common_es.host'),
+                config('common_es.user'),
+                config('common_es.password')
+            );
+
+		}
 
 		//注册自定义命令
 		$this->registerCommand();
@@ -215,6 +239,7 @@ class LaravelExtraBaseServiceProvider extends ServiceProvider
                 \YouHuJun\LaravelExtraBase\App\Console\Commands\CallEventServiceCommand::class,
                 \YouHuJun\LaravelExtraBase\App\Console\Commands\CallResourceCommand::class,
 				\YouHuJun\LaravelExtraBase\App\Console\Commands\CallApiCommand::class,
+				\YouHuJun\LaravelExtraBase\App\Console\Commands\PerfecrtEnvCommand::class,
             ]);
         }
     }
