@@ -5,7 +5,7 @@
  * @Author: youhujun youhu8888@163.com & xueer 
  * @Date: 2026-12-03 04:28:29
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-06 09:59:31
+ * @LastEditTime: 2026-12-06 15:44:55
  * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/App/Console/Commands/PerfecrtEnvCommand.php
  * Copyright (C) 2026 youhujun & xueer . All rights reserved.
  */
@@ -25,7 +25,7 @@ class PerfecrtEnvCommand extends Command
      * @var string
      */
     #[DocNote('命令签名')]
-    protected $signature = 'laravel_extra_base:env';
+    protected $signature = 'laravel_extra_base:config';
 
     /**
      * The console command description.
@@ -33,7 +33,7 @@ class PerfecrtEnvCommand extends Command
      * @var string
      */
     #[DocNote('命令描述')]
-    protected $description = "Complete the configuration file of the environment";
+    protected $description = "Complete the configuration file of the environment and config";
 
     /**
      * Create a new command instance.
@@ -54,11 +54,14 @@ class PerfecrtEnvCommand extends Command
     #[DocParams('命令交互', ['return' => ['type' => 'int', 'note' => '失败返回 1，成功返回 0']])]
     public function handle()
     {
-        
-		if(config('help.laravel_extra_base_publish')){
-			
+
+		$configFile = config_path('help.php');
+
+		if(is_file($configFile)) {
 			$this->perfect_env();
-		}
+			$this->perfect_config();
+        }
+
     }
 
 	#[DocParams('完善环境配置', ['return' => ['type' => 'void', 'note' => '']])]
@@ -257,5 +260,17 @@ class PerfecrtEnvCommand extends Command
 		}else{
 			$this->info('LARAVEL_EXTRA_BASE配置已存在');
 		}
+	}
+
+	#[DocParams('完善配置文件', ['return' => ['type' => 'void', 'note' => '']])]
+	protected function perfect_config()
+	{
+		$added = append_config_item(
+			config_path('help.php'),
+			"\t'laravel_extra_base_publish'=>env('LARAVEL_EXTRA_BASE_PUBLISH', true),"
+		);
+
+		$this->info($added ? 'laravel_extra_base_publish 已追加到 help.php' : 'laravel_extra_base_publish 已存在');
+
 	}
 }

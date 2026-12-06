@@ -6,7 +6,7 @@
  * @Author: youhujun 2900976495@qq.com
  * @Date: 2024-02-13 16:10:12
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-06 11:48:01
+ * @LastEditTime: 2026-12-06 15:38:42
  * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/App/Providers/LaravelExtraBaseServiceProvider.php
  */
 
@@ -150,6 +150,12 @@ class LaravelExtraBaseServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(
             config_path('custom/common/contract/common_contract.php'),
             'common_contract'
+        );
+
+		//es
+		$this->mergeConfigFrom(
+            config_path('custom/common/es/common_es.php'),
+            'common_es'
         );
 
         //redis

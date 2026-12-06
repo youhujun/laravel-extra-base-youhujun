@@ -6,7 +6,7 @@
  * @Author: youhujun youhu8888@163.com & xueer
  * @Date: 2026-01-19 11:48:09
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-03 23:56:16
+ * @LastEditTime: 2026-12-06 15:07:55
  * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/config/helper.php
  * Copyright (C) 2026 youhujun & xueer. All rights reserved.
  */
@@ -49,6 +49,42 @@ if (!function_exists('convert_to_string')) {
         return $data;
     }
 }
+
+if (!function_exists('append_config_item')) {
+    #[DocParams('向 PHP 配置文件（return [...] 数组）末尾幂等追加一项配置', ['configFile' => ['type' => 'string', 'note' => '目标文件绝对路径，如 config_path(\'help.php\')'], 'item' => ['type' => 'string', 'note' => '待插入的完整一行，如 "\t\'youhu_publish\'=>env(\'YOUHU_PUBLISH\', true),"'], 'return' => ['type' => 'bool', 'note' => 'true=已插入；false=已存在 / 文件不存在 / 未找到插入点']])]
+    function append_config_item(string $configFile, string $item): bool
+    {
+        if (!is_file($configFile)) {
+            return false;
+        }
+
+        $content = file_get_contents($configFile);
+
+        // 1. 从待插入项提取 key，用于幂等检测
+        if (!preg_match("/['\"]?([A-Za-z0-9_]+)['\"]?\s*=>/", $item, $m)) {
+            return false;
+        }
+        $key = $m[1];
+
+        // 2. 已存在（单/双引号都认）则跳过
+        if (str_contains($content, "'{$key}'") || str_contains($content, "\"{$key}\"")) {
+            return false;
+        }
+
+        // 3. 定位 return 数组结束符 ];（锚定"行首整行就是 ];"，避开注释/字符串里的 ];）
+        if (!preg_match('/^(\s*)\]\s*;\s*$/m', $content, $m, PREG_OFFSET_CAPTURE)) {
+            return false;
+        }
+
+        // 4. 在 ]; 之前插入新项
+        $pos = (int) $m[0][1];
+        $content = substr($content, 0, $pos) . $item . "\n" . substr($content, $pos);
+
+        file_put_contents($configFile, $content);
+        return true;
+    }
+}
+
 
 if (!function_exists('em')) {
 	#[DocParams('处理捕获的异常并根据需要记录日志或发送通知', ['e'=>['type'=>'\Throwable','note'=>'获的异常对象'],'log'=>['type'=>'bool','note'=>'是否将异常信息写入日志，默认为 false'],'notification'=>['type'=>'bool','note'=>'是否发送异常通知，默认为 false'],'return' => ['type' => 'void']])]
