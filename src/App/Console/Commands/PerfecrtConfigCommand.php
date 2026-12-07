@@ -5,8 +5,8 @@
  * @Author: youhujun youhu8888@163.com & xueer 
  * @Date: 2026-12-03 04:28:29
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-06 16:01:57
- * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/App/Console/Commands/PerfecrtEnvCommand.php
+ * @LastEditTime: 2026-12-07 08:18:42
+ * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/App/Console/Commands/PerfecrtConfigCommand.php
  * Copyright (C) 2026 youhujun & xueer . All rights reserved.
  */
 
@@ -17,7 +17,7 @@ use YouHuJun\LaravelExtraBase\App\Attributes\Common\DocNote;
 use YouHuJun\LaravelExtraBase\App\Attributes\Common\DocParams;
 
 #[DocNote('调用Resource命令')]
-class PerfecrtEnvCommand extends Command
+class PerfecrtConfigCommand extends Command
 {
 	/**
 	 * The name and signature of the console command.
@@ -137,21 +137,7 @@ class PerfecrtEnvCommand extends Command
 			$this->info('redis配置已存在');
 		}
 
-		if (append_env_item('ES_HOST', <<<'ENV'
-			# elasticsearch配置
-			ES_HOST=http://172.17.0.1:9200
-			ES_USER=elastic
-			ES_PASSWORD=LHVXZRnTjssWHOV6LlCG
-			ES_SHARD_NUMBER=1
-			ES_REPLICAS_NUMBER=0
-			ES_PREFIX=yh_
-			#最大查询条数
-			ES_MAX_RESULT_WINDOW=10000
-			ENV)) {
-			$this->info('es配置已追加');
-		} else {
-			$this->info('es配置已存在');
-		}
+		
 
 		if (append_env_item('AES_KEY', <<<'ENV'
 			#common配置
@@ -197,17 +183,6 @@ class PerfecrtEnvCommand extends Command
 			LARAVEL_EXTRA_BASE_PUBLISH=true
 			#组件包是否运行
 			LARAVEL_EXTRA_BASE_RUNING=true
-			#是否是开发模式
-			LARAVEL_EXTRA_BASE_DEVELOP_MODE = true
-			#是否是微服务
-			LARAVEL_EXTRA_BASE_MS=false
-			#雪花id机器配置
-			LARAVEL_EXTRA_BASE_SNOWFLAKE_MACHINE_I=1
-			# 分片配置（对接ShardFacade的setConfig）
-			LARAVEL_EXTRA_BASE_SHARD_DB_COUNT=1
-			LARAVEL_EXTRA_BASE_SHARD_TABLE_COUNT=1
-			LARAVEL_EXTRA_BASE_SHARD_DB_PREFIX=ds_
-			LARAVEL_EXTRA_BASE_SHARD_DEFAULT_DB=ds_0
 			ENV)) {
 			$this->info('LARAVEL_EXTRA_BASE配置已追加');
 		} else {

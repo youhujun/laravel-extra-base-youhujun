@@ -5,7 +5,7 @@
  * @Author: YouHuJun
  * @Date: 2022-02-12 10:43:36
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-04 18:25:33
+ * @LastEditTime: 2026-12-07 22:14:44
  */
 
 namespace YouHuJun\LaravelExtraBase\App\Providers;
@@ -179,6 +179,29 @@ class PublishServiceProvider extends ServiceProvider
     {
         $this->publishes([
             __DIR__.'/../../Publish/app/Notifications' => app_path('Notifications'),
+        ], 'init');
+    }
+
+	 #[DocParams('发布门面代理Facades，tag: init', ['return' => ['type' => 'void', 'note' => '']])]
+    protected function publishFacade()
+    {
+        //发布门面代理
+        $this->publishes([
+            //开发模板
+            __DIR__.'/../../Publish/app/Facades/Pub' => app_path('Facades/Pub'),
+
+        ], 'init');
+    }
+
+	#[DocParams('发布服务层Services，tag: init', ['return' => ['type' => 'void', 'note' => '']])]
+    protected function publishService()
+    {
+        $this->publishes([
+            __DIR__.'/../../Publish/app/Services/Facade/Pub' => app_path('Services/Facade/Pub'),
+        ], 'init');
+
+		$this->publishes([
+            __DIR__.'/../../Publish/app/Services/Facade/Traits' => app_path('Services/Facade/Traits'),
         ], 'init');
     }
 
