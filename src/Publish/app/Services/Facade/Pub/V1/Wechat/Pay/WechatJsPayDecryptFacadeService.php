@@ -20,23 +20,21 @@ use YouHuJun\Tool\App\Facades\V1\Wechat\Pay\JSAPI\WechatPayDecryptFacade;
 //注解
 use App\Attributes\Common\DocNote;
 use App\Attributes\Common\DocParams;
+
+
 /**
  * @see \App\Facades\Pub\V1\Wechat\Pay\WechatJsPayDecryptFacade
  */
 #[DocNote('微信js支付回调解密服务')]
 class WechatJsPayDecryptFacadeService
 {
+   #[DocParams('测试方法')]
    public function test()
    {
        echo "WechatJsPayDecryptFacadeService test";
    }
 
-   /** 
-    * 将微信支付回调解密
-    *
-    * @param Request $request
-    * @return void
-    */
+   #[DocParams('将微信支付回调解密',['notifyData'=>['type'=>'mixed','note'=>'微信支付回调通知数据'],'return'=>['type'=>'array','note'=>'解密后的回调数据']])]
    public function decryptData(mixed $notifyData)
    {
 

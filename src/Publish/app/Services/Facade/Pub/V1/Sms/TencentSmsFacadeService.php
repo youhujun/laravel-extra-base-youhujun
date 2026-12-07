@@ -6,7 +6,7 @@
  * @Author: youhujun 2900976495@qq.com
  * @Date: 2024-06-28 18:22:35
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-07 10:36:38
+ * @LastEditTime: 2026-12-08 01:19:11
  * @FilePath: /wwwroot/youhujun.com/api.youhujun.com/app/Services/Facade/Pub/V1/Sms/TencentSmsFacadeService.php
  */
 
@@ -35,30 +35,30 @@ class TencentSmsFacadeService
         echo "TencentSmsFacadeService test";
     }
 
-	#[DocNote('腾讯云应用 id')]
+	#[DocParams('腾讯云应用 id')]
     protected string $secretId;
-	#[DocNote('腾讯云应用 key')]
+	#[DocParams('腾讯云应用 key')]
     protected string $secretKey;
 
-	#[DocNote('地域')]
+	#[DocParams('地域')]
     protected string $smsApConfig;
 
-	#[DocNote('sdkAppId')]
+	#[DocParams('sdkAppId')]
     protected string $smsSdkAppId;
 
-	#[DocNote('短信签名')]
+	#[DocParams('短信签名')]
     protected string $signName;
 
-	#[DocNote('短信模版id')]
+	#[DocParams('短信模版id')]
     protected string $templateId;
 
-	#[DocNote('机号前缀')]
+	#[DocParams('机号前缀')]
     protected string $phonePre;
 
-	#[DocNote('curl请求 GET|POST')]
+	#[DocParams('curl请求 GET|POST')]
     protected string $curlMethods;
 
-	#[DocNote('sing签名加密方式 TC3-HMAC-SHA256')]
+	#[DocParams('sing签名加密方式 TC3-HMAC-SHA256')]
     protected string $singMethods;
 
 

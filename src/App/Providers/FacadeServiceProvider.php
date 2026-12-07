@@ -6,7 +6,7 @@
  * @Author: YouHuJun
  * @Date: 2021-05-30 23:14:35
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-07 10:12:46
+ * @LastEditTime: 2026-12-08 02:43:48
  */
 
 namespace YouHuJun\LaravelExtraBase\App\Providers;
@@ -56,9 +56,6 @@ class FacadeServiceProvider extends ServiceProvider
 
         //七牛云
         $this->app->bind('QiNiuFacade', \App\Services\Facade\Pub\V1\Store\QiNiuFacadeService::class);
-
-        //微信H5的js支付
-        $this->app->bind('WechatJsPayFacade', \App\Services\Facade\Pub\V1\Wechat\Pay\WechatJsPayFacadeService::class);
 
         //微信H5支付回调解密
         $this->app->bind('WechatJsPayDecryptFacade', \App\Services\Facade\Pub\V1\Wechat\Pay\WechatJsPayDecryptFacadeService::class);

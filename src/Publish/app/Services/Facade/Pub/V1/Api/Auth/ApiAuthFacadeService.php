@@ -6,8 +6,8 @@
  * @Author: youhujun youhu8888@163.com & xueer
  * @Date: 2026-02-20 21:34:03
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-07 17:44:56
- * @FilePath: /wwwroot/youhujun.com/api.youhujun.com/app/Services/Facade/Common/V1/Api/Auth/ApiAuthFacadeService.php
+ * @LastEditTime: 2026-12-08 00:53:22
+ * @FilePath: /wwwroot/youhujun.com/api.youhujun.com/app/Services/Facade/Pub/V1/Api/Auth/ApiAuthFacadeService.php
  * Copyright (C) 2026 youhujun & xueer. All rights reserved.
  */
 
@@ -19,23 +19,26 @@ use App\Exceptions\Common\CommonException;
 use YouHuJun\Tool\App\Facades\V1\Utils\Sign\AuthSignFacade;
 use YouHuJun\Tool\App\Facades\V1\Utils\Secret\AESFacade;
 
+
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+
+
 /**
  * @see \App\Facades\Pub\V1\Api\Auth\ApiAuthFacade
  */
+#[DocNote('API认证门面服务（临时凭证、签名验证）')]
 class ApiAuthFacadeService
 {
+    #[DocParams('测试方法')]
     public function test()
     {
         echo "ApiAuthFacadeService test";
     }
 
-    /**
-     * 获取临时凭证
-     *
-     * @param  [type] $url
-     * @param  [type] $serviceFlag
-     */
-    public function getAccessToken($url, $serviceFlag)
+    #[DocParams('获取临时凭证',['url'=>['type'=>'string','note'=>'请求地址'],'serviceFlag'=>['type'=>'string','note'=>'服务标识'],'return'=>['type'=>'string|bool','note'=>'响应结果']])]
+    public function getAccessToken(string $url, string $serviceFlag):string|bool
     {
         $preParams = [
             'service_flag' => $serviceFlag,
@@ -57,12 +60,8 @@ class ApiAuthFacadeService
         return $result;
     }
 
-    /**
-     * 验证签名
-     *
-     * @param  [type] $validated
-     */
-    public function verifySign($validated)
+    #[DocParams('验证签名',['validated'=>['type'=>'array','note'=>'校验后的数据'],'return'=>['type'=>'void']])]
+    public function verifySign(array $validated):void
     {
         extract($validated);
 
@@ -100,12 +99,8 @@ class ApiAuthFacadeService
     }
 
 
-    /**
-     * 准备签名
-     *
-     * @param  array $preParams
-     */
-    private function prepareSign(array $preParams)
+    #[DocParams('准备签名',['preParams'=>['type'=>'array','note'=>'待签名的前置参数'],'return'=>['type'=>'array','note'=>'params 签名参数 与 headers 请求头']])]
+    private function prepareSign(array $preParams):array
     {
         $nonce = bin2hex(random_bytes(8));
         $timestamp = time();
@@ -143,12 +138,8 @@ class ApiAuthFacadeService
     }
 
 
-    /**
-     * 获取临时凭证
-     *
-     * @param  [type] $bizPrefix
-     */
-    public function getTempToken($bizPrefix)
+    #[DocParams('获取临时凭证',['bizPrefix'=>['type'=>'string','note'=>'业务前缀'],'return'=>['type'=>'string','note'=>'临时凭证']])]
+    public function getTempToken(string $bizPrefix):string
     {
         $accessToken = $this->generateSecureTempCredential($bizPrefix);
 
@@ -156,19 +147,13 @@ class ApiAuthFacadeService
         $key = 'auth:access_token:' . $accessToken;
         // 用SET NX（不存在则设置）+ EX（过期时间）的原子操作，替代先查后设
         // Redis::set返回true表示设置成功（nonce未使用），false表示已存在
-        Redis::set($key, '1', 'EX', 180, 'NX');
+        Redis::set($key, '1', ['NX', 'EX' => 180]);
 
         return $accessToken;
     }
 
 
-    /**
-     * 生成高安全级别的唯一临时凭证（适配PHP8.0+）
-     * 核心：UUIDv4（纯随机，无规律）+ 毫秒时间戳 + 业务秘钥 + 加盐哈希
-     * 防伪造能力：UUID无规律+秘钥仅服务端知晓+哈希不可逆，几乎无法伪造
-     * @param string $bizPrefix 业务前缀（区分不同场景的凭证，如order/pay/user）
-     * @return string 32位固定长度的安全临时凭证
-     */
+    #[DocParams('生成高安全级别的唯一临时凭证（UUIDv4+毫秒时间戳+业务秘钥+加盐哈希）',['bizPrefix'=>['type'=>'string','note'=>'业务前缀（区分不同场景的凭证）'],'return'=>['type'=>'string','note'=>'安全临时凭证']])]
     private function generateSecureTempCredential(string $bizPrefix = 'temp_cred_'): string
     {
         // 1. 生成PHP8.0原生UUIDv4（RFC4122标准，纯随机，全局唯一）

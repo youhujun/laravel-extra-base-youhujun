@@ -6,7 +6,7 @@
  * @Author: youhujun 2900976495@qq.com
  * @Date: 2024-07-17 12:19:11
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-07 12:12:24
+ * @LastEditTime: 2026-12-08 01:19:38
  * @FilePath: /wwwroot/youhujun.com/api.youhujun.com/app/Services/Facade/Pub/V1/Store/QiNiuFacadeService.php
  */
 
@@ -19,26 +19,36 @@ use YouHuJun\Tool\App\Facades\V1\Store\QiNiuFacade;
 //注解
 use App\Attributes\Common\DocNote;
 use App\Attributes\Common\DocParams;
+
+
 /**
  * @see \App\Facades\Pub\V1\Store\QiNiuFacade
  */
 #[DocNote('七牛云服务')]
 class QiNiuFacadeService
 {
+    #[DocParams('测试方法')]
     public function test()
     {
         echo "QiNiuFacadeService test";
     }
 
+    #[DocParams('七牛云AccessKey')]
     private string $accessKey;
+    #[DocParams('七牛云SecretKey')]
     private string $secretKey;
+    #[DocParams('七牛云Bucket空间名')]
     protected string $bucket;
 
+    #[DocParams('七牛云Auth认证对象')]
     protected object $auth;
+    #[DocParams('上传凭证')]
     protected string $uploadToken;
+    #[DocParams('CDN访问域名')]
     protected string $cdnUrl;
 
 
+    #[DocParams('构造函数：初始化七牛云配置')]
     public function __construct()
     {
         $this->accessKey = trim(Cache::get('qiniu.accessKey'));
@@ -77,9 +87,7 @@ class QiNiuFacadeService
         );
     }
 
-    /**
-     * 获取上传凭证
-     */
+    #[DocParams('获取上传凭证')]
     protected function getToken()
     {
         $this->bucket = trim(Cache::get('qiniu.bucket.default'));
@@ -103,12 +111,7 @@ class QiNiuFacadeService
         $this->uploadToken = $this->auth->uploadToken($this->bucket, $keyToOverwrite, $expires, $policy, true);
     }
 
-    /**
-     * 七牛云上传文件
-     *
-     * @param  [type] $filePath 文件路径
-     * @param  [type] $savePath 保存路径
-     */
+    #[DocParams('七牛云上传文件',['filePath'=>['type'=>'string','note'=>'文件路径'],'savePath'=>['type'=>'string','note'=>'保存路径'],'return'=>['type'=>'array','note'=>'上传结果']])]
     public function uploadFile(string $filePath, string $savePath)
     {
         $result = QiNiuFacade::uploadFile(
@@ -120,10 +123,7 @@ class QiNiuFacadeService
         return $result;
     }
 
-    /**
-     * 获取私有空间的链接
-     * @param  [type] $savePath
-     */
+    #[DocParams('获取私有空间的链接',['savePath'=>['type'=>'string','note'=>'保存路径'],'return'=>['type'=>'string','note'=>'私有访问链接']])]
     public function getPrivateFileUrl(string $savePath)
     {
         $url = QiNiuFacade::getPrivateFileUrl($savePath);
@@ -132,10 +132,8 @@ class QiNiuFacadeService
         return $url;
     }
 
-    /**
-     * 获取公有链接
-     */
-    public function getPublicFileUrl($savePath)
+    #[DocParams('获取公有链接',['savePath'=>['type'=>'string','note'=>'保存路径'],'return'=>['type'=>'string','note'=>'公有访问链接']])]
+    public function getPublicFileUrl(string $savePath)
     {
         $url = QiNiuFacade::getPublicFileUrl($savePath);
 
