@@ -5,7 +5,7 @@
  * @Author: YouHuJun
  * @Date: 2022-02-12 10:43:36
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-08 03:02:49
+ * @LastEditTime: 2026-12-08 17:15:12
  */
 
 namespace YouHuJun\LaravelExtraBase\App\Providers;
@@ -166,7 +166,7 @@ class PublishServiceProvider extends ServiceProvider
         $this->publishes([
             //发布DTO
             __DIR__.'/../../Publish/app/DTOs/Pub' => app_path('DTOs/Pub'),
-            __DIR__.'/../../Publish/app/DTOs/Traits' => app_path('DTOs/Pub/Traits'),
+            __DIR__.'/../../Publish/app/DTOs/Traits' => app_path('DTOs/Traits'),
 
         ], 'init');
     }
