@@ -5,7 +5,7 @@
  * @Author: YouHuJun
  * @Date: 2022-02-12 10:43:36
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-08 17:15:12
+ * @LastEditTime: 2026-12-08 19:04:19
  */
 
 namespace YouHuJun\LaravelExtraBase\App\Providers;
@@ -69,13 +69,13 @@ class PublishServiceProvider extends ServiceProvider
         $this->publishes([
             //发布任务
             __DIR__.'/../../Publish/stubs' => base_path('stubs'),
-        ], 'init');
+        ], 'laravel-extra-base-init');
 
         //二次安装单独发布
         $this->publishes([
             //发布任务
             __DIR__.'/../../Publish/stubs' => base_path('stubs'),
-        ], 'stub');
+        ], 'laravel-extra-base-stub');
     }
 
     #[DocParams('发布初始化文件（laravel-echo-server/cron/Documents/extensions/.gitignore/.env.example等），tag: init / static', ['return' => ['type' => 'void', 'note' => '']])]
@@ -86,35 +86,35 @@ class PublishServiceProvider extends ServiceProvider
             //codebuddy的skill
             __DIR__.'/../../Publish/.codebuddy' => base_path('.codebuddy'),
            
-        ], 'init');
+        ], 'laravel-extra-base-init');
 
 		$this->publishes([
            
             __DIR__.'/../../Publish/app/bootstrap/app.php' => base_path('app/bootstrap/app.php'),
            
-        ], 'init');
+        ], 'laravel-extra-base-init');
 		
         //发布计划任务
         $this->publishes([
             __DIR__.'/../../Publish/cron/' => base_path('cron'),
-        ], 'init');
+        ], 'laravel-extra-base-init');
 
         $this->publishes([
             //发布基础使用文档
             __DIR__.'/../../Publish/Documents/' => base_path('Documents'),
-        ], 'init');
+        ], 'laravel-extra-base-init');
 
         //初始开发项目需要发布的
         $this->publishes([
             //发布基础使用文档
             __DIR__.'/../../Publish/.gitignore' => base_path('.gitignore'),
-        ], 'init');
+        ], 'laravel-extra-base-init');
 
         $this->publishes([
             //发布环境变量模板文件
             __DIR__.'/../../Publish/.env.example' => base_path('.env.example'),
 
-        ], 'init');
+        ], 'laravel-extra-base-init');
 
     }
 
@@ -130,14 +130,14 @@ class PublishServiceProvider extends ServiceProvider
             __DIR__.'/../../Publish/config/image.php' => config_path('image.php'),
            
             __DIR__.'/../../Publish/config/custom' => config_path('custom'),
-        ], 'init');
+        ], 'laravel-extra-base-init');
 
         //覆盖
         $this->publishes([
 			__DIR__.'/../../Publish/config/help.php' => config_path('help.php'),
             __DIR__.'/../../Publish/config/image.php' => config_path('image.php'),
             __DIR__.'/../../Publish/config/custom' => config_path('custom'),
-        ], 'config');
+        ], 'laravel-extra-base-config');
     }
 
 	#[DocParams('发布注解Attributes，tag: init', ['return' => ['type' => 'void', 'note' => '']])]
@@ -146,7 +146,7 @@ class PublishServiceProvider extends ServiceProvider
 		 //单独发布 数据填充
         $this->publishes([
             __DIR__.'/../../Publish/app/Attributes' => app_path('Attributes'),
-        ], 'init');
+        ], 'laravel-extra-base-init');
 	}
 
     #[DocParams('发布自定义验证规则Rules，tag: init', ['return' => ['type' => 'void', 'note' => '']])]
@@ -155,7 +155,7 @@ class PublishServiceProvider extends ServiceProvider
         $this->publishes([
             //发布控制器需要的自定义验证规则
             __DIR__.'/../../Publish/app/Rules' => app_path('Rules'),
-        ], 'init');
+        ], 'laravel-extra-base-init');
     }
 
     
@@ -168,7 +168,7 @@ class PublishServiceProvider extends ServiceProvider
             __DIR__.'/../../Publish/app/DTOs/Pub' => app_path('DTOs/Pub'),
             __DIR__.'/../../Publish/app/DTOs/Traits' => app_path('DTOs/Traits'),
 
-        ], 'init');
+        ], 'laravel-extra-base-init');
     }
 
     #[DocParams('发布自定义异常Exceptions，tag: init', ['return' => ['type' => 'void', 'note' => '']])]
@@ -176,7 +176,7 @@ class PublishServiceProvider extends ServiceProvider
     {
         $this->publishes([
             __DIR__.'/../../Publish/app/Exceptions' => app_path('Exceptions'),
-        ], 'init');
+        ], 'laravel-extra-base-init');
     }
 
 	#[DocParams('发布消息通知Notifications，tag: init', ['return' => ['type' => 'void', 'note' => '']])]
@@ -184,7 +184,7 @@ class PublishServiceProvider extends ServiceProvider
     {
         $this->publishes([
             __DIR__.'/../../Publish/app/Notifications' => app_path('Notifications'),
-        ], 'init');
+        ], 'laravel-extra-base-init');
     }
 
 	 #[DocParams('发布门面代理Facades，tag: init', ['return' => ['type' => 'void', 'note' => '']])]
@@ -195,7 +195,7 @@ class PublishServiceProvider extends ServiceProvider
             //开发模板
             __DIR__.'/../../Publish/app/Facades/Pub' => app_path('Facades/Pub'),
 
-        ], 'init');
+        ], 'laravel-extra-base-init');
     }
 
 	#[DocParams('发布服务层Services，tag: init', ['return' => ['type' => 'void', 'note' => '']])]
@@ -203,11 +203,11 @@ class PublishServiceProvider extends ServiceProvider
     {
         $this->publishes([
             __DIR__.'/../../Publish/app/Services/Facade/Pub' => app_path('Services/Facade/Pub'),
-        ], 'init');
+        ], 'laravel-extra-base-init');
 
 		$this->publishes([
             __DIR__.'/../../Publish/app/Services/Facade/Traits' => app_path('Services/Facade/Traits'),
-        ], 'init');
+        ], 'laravel-extra-base-init');
     }
 
    

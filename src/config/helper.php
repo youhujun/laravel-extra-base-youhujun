@@ -6,7 +6,7 @@
  * @Author: youhujun youhu8888@163.com & xueer
  * @Date: 2026-01-19 11:48:09
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-06 15:51:27
+ * @LastEditTime: 2026-12-08 20:24:38
  * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/config/helper.php
  * Copyright (C) 2026 youhujun & xueer. All rights reserved.
  */
@@ -72,7 +72,7 @@ if (!function_exists('append_config_item')) {
         }
 
         // 3. 定位 return 数组结束符 ];（锚定"行首整行就是 ];"，避开注释/字符串里的 ];）
-        if (!preg_match('/^(\s*)\]\s*;\s*$/m', $content, $m, PREG_OFFSET_CAPTURE)) {
+        if (!preg_match('/^([ \t]*)\][ \t]*;[ \t]*\r?$/m', $content, $m, PREG_OFFSET_CAPTURE)) {
             return false;
         }
 
