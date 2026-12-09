@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use App\Exceptions\Common\RuleException;
-use App\Facades\Common\V1\Es\EsQueryFacade;
+use App\Facades\Es\V1\Pub\EsQueryFacade;
 use App\Attributes\Common\DocNote;
 use App\Attributes\Common\DocParams;
 

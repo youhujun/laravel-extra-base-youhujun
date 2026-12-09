@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Redis;
 //注解
 use App\Attributes\Common\DocNote;
 use App\Attributes\Common\DocParams;
-use App\Facades\Common\V1\Es\EsQueryFacade;
-use App\Facades\Common\V1\Shard\ShardHelperFacade;
+use App\Facades\Es\V1\Pub\EsQueryFacade;
+use App\Facades\Shard\V1\ShardHelperFacade;
 use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
 use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
 use App\Exceptions\Admin\CommonException;

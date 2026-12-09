@@ -39,3 +39,146 @@ UPPER_SNAKE_CASE（全大写下划线）：常量、配置项
 
 1.  操作分片表前，必须调用 `bindShardBusinessId($businessId)` 方法绑定分片。
 
+## 注释规范
+
+不再使用PHPDoc注释，统一使用注解注释。
+
+示例1:
+
+```php
+?php
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+
+#[DocNote('树形trait')]
+trait AlwaysService
+{
+	#[DocParams('移动类型映射数组')]
+    protected static array $dropType = ['inner' => 10, 'before' => 20, 'after' => 30];
+
+	#[DocParams('定义模型')]
+    protected Model $model;
+
+    #[DocParams('es索引名称')]
+    protected string $esIndexName;
+
+	#[DocParams('定义的静态字段')]
+    protected string $field;
+
+	#[DocParams('排序字段')]
+    protected string $sortField;
+
+	#[DocParams('排序方式')]
+    protected string $sortOrder;
+
+	#[DocParams('所有不同等级数据容器（存储集合）')]
+    protected array $treeDataArray = [];
+
+	#[DocParams('前查询所有数据（可在 init 时缓存）')]
+    protected ?Collection $allNodes = null;
+
+
+	#[DocParams('初始化 用来在继承的子类构造函数中执行',['model'=>['type'=>'\Illuminate\Database\Eloquent\Model','note'=>'模型'],'esIndexName'=>['type'=>'string','note'=>'es索引名称'],'field'=>['type'=>'string','note'=>'深度字段'],'sortField'=>['type'=>'string','note'=>'排序字段'],'sortOrder'=>['type'=>'string','note'=>'排序方式'],'return'=>['type'=>'void']])]
+    public function init(Model $model, string $esIndexName, string $field = 'deep', string $sortField = 'id', string $sortOrder = 'asc'):void
+    {
+        $this->model = $model;
+
+        if (!$esIndexName) {
+            throw new CommonException('EsIndexNameEmptyError');
+        }
+        $this->esIndexName = $esIndexName;
+        $this->field = $field;
+        $this->sortField = $sortField;
+        $this->sortOrder = $sortOrder;
+    }
+}
+```
+
+示例2:
+
+```php
+#[DocNote('DTO')]
+class AddArticleDTO
+{
+    use BaseDTOTrait;
+
+    #[DocParams('文章类型',['required'=>1,'type'=>'string'])]
+    public string $type = '';
+    #[DocParams('标题',['required'=>1,'type'=>'string'])]
+    public string $title = '';
+    #[DocParams('分类级联ID数组',['required'=>1,'type'=>'CascaderArrayType'])]
+    public array $category_cascader_id_array = [];
+    #[DocParams('标签级联ID数组',['required'=>0,'type'=>'CascaderArrayType'])]
+    public array $label_cascader_id_array = [];
+    #[DocParams('是否置顶',['required'=>0,'type'=>'number'])]
+    public int|string $is_top = 0;
+    #[DocParams('内容',['required'=>1,'type'=>'string'])]
+    public string $content = '';
+    #[DocParams('发布时间',['required'=>0,'type'=>'string'])]
+    public string $published_time = '';
+    #[DocParams('排序',['required'=>0,'type'=>'number'])]
+    public int|string $sort = 0;
+
+    #[DocParams('字段映射,核心约定必须实现')]
+    public function getFieldMap(): array
+    {
+        return ['type', 'title','category_cascader_id_array', 'label_cascader_id_array', 'is_top', 'content', 'published_time', 'sort'];
+    }
+
+    #[DocParams('校验规则')]
+    public function rules(): array
+    {
+        return [
+            'type' => [new Required()],
+            'title' => ['bail', new Required(), new CheckBetween(4, 35)],
+            'category_cascader_id_array' => ['bail', new Required(), new CheckArray()],
+            'label_cascader_id_array' => ['bail', 'nullable', new CheckArray()],
+            'is_top' => ['bail', new Numeric()],
+            'content' => ['bail', new Required(), new CheckString(), new CheckBetween(1, 6000)],
+            'published_time' => ['bail', 'nullable', new FormatTime(20)],
+            'sort' => ['bail', new Numeric()],
+        ];
+    }
+
+    #[DocParams('验证字段')]
+    public function validate(array $data): self
+    {
+        $validator = Validator::make($data, $this->rules(), []);
+        $validated = $validator->validated();
+
+        // 校验必填字段
+        $requiredFields = ['title', 'category_cascader_id_array', 'content', 'type'];
+        foreach ($requiredFields as $field) {
+            if (!isset($validated[$field])) {
+                throw new RuleException('RuleRequiredError', $field);
+            }
+        }
+
+        // 处理content的htmlspecialchars
+        if (isset($validated['content'])) {
+            $validated['content'] = htmlspecialchars($validated['content']);
+        }
+
+        $this->fill($validated);
+        $this->formatFields();
+
+        return $this;
+    }
+
+    #[DocParams('格式化|过滤|处理字段')]
+    public function formatFields(): self
+    {
+        foreach ($this->getFieldMap() as $field) {
+            $this->$field = f($this->$field);
+        }
+        return $this;
+    }
+}
+```
+
+1. 文件和类的注解注释必须使用 `#[DocNote('注释内容')]` 格式，且注释内容必须以中文开头。
+2. 属性、方法、参数、返回值的注解注释必须使用 `#[DocParams('注释内容!')]` 格式，且注释内容必须以中文开头。
+3. DTO参数注解注释必须使用 `#[DocParams('注释内容!',['required'=>1,'type'=>'string'])]` 格式，且注释内容必须以中文开头。
+4. 方法和函数如果有参数和返回值，必须使用 `#[DocParams('注释内容!',['参数1'=>['type'=>'string','note'=>'参数1注释'],'参数2'=>['type'=>'string','note'=>'参数2注释']])]` 格式，且注释内容必须以中文开头。!
+5 @see \App\Facades\Pub\V1\Api\Auth\ApiAuthFacade 这种注释不要处理,是为了方便文件跳转.

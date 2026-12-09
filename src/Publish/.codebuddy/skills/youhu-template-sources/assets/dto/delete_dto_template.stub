@@ -23,7 +23,7 @@ use App\Rules\Pub\ChineseCodeNumberLine;
  * 3 DocParams注解中,如果有delete=1 表示前端类型并不需要这个字段,只是后端为了兼容处理,追加了这个字段,不是直接传递的,一般是根据其他属性处理完后赋值用的
  * @see 控制器路径
  */
-#[DocNote('DTO')]
+#[DocNote('DTO')] 
 class DummyClass
 {
     use BaseDTOTrait;

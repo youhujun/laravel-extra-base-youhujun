@@ -13,7 +13,7 @@ use App\Jobs\Middleware\RateLimited;
 use App\Attributes\Common\DocNote;
 use App\Attributes\Common\DocParams;
 use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
-use App\Facades\Common\V1\Shard\ShardHelperFacade;
+use App\Facades\Shard\V1\ShardHelperFacade;
 use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
 use App\Models\LaravelFastApi\V1\User\User;
 use App\Models\LaravelFastApi\V1\Admin\Admin;

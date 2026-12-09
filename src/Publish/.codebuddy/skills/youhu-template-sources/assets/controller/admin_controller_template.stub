@@ -226,7 +226,7 @@ class {{ class }} extends Controller
 		return $result;
 	}
 
-		#[DocParams('获取该模块接口DTO类型-仅限开发模式下',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
+	#[DocParams('获取该模块接口DTO类型-仅限开发模式下',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'请求对象'],'return'=>['type'=>'array','note'=>'返回数据']])]
 	public function get{{ model-name }}Type(Request $request)
 	{
 		$download_status = $request->input('download_status', 0);
