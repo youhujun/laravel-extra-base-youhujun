@@ -6,7 +6,7 @@
  * @Author: youhujun 2900976495@qq.com
  * @Date: 2024-02-13 16:10:12
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-09 14:28:24
+ * @LastEditTime: 2026-12-09 15:59:58
  * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/App/Providers/LaravelExtraBaseServiceProvider.php
  */
 
@@ -112,11 +112,6 @@ class LaravelExtraBaseServiceProvider extends ServiceProvider
 			$this->mergeAdminConfig();
 			$this->mergePhoneConfig();
 		}
-
-		
-        
-		
-        
     }
 
 	#[DocParams('合并通用配置文件（common、contract、es、redis、code、event等）', ['return' => ['type' => 'void', 'note' => '']])]

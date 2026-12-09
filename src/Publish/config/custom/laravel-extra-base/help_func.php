@@ -5,8 +5,8 @@
  * @Author: youhujun youhu8888@163.com & xueer 
  * @Date: 2026-12-09 09:18:18
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-09 10:16:44
- * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/Publish/config/custom/laravel-extra-base/help_func.php
+ * @LastEditTime: 2026-12-09 15:58:36
+ * @FilePath: /wwwroot/youhujun.com/auth.youhujun.com/config/custom/laravel-extra-base/help_func.php
  * Copyright (C) 2026 youhujun & xueer . All rights reserved.
  */
 //注解
@@ -49,4 +49,5 @@ if (!function_exists('get_mask_by_cipher')){
 
 }
 
+return [];
 
