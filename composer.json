@@ -1,7 +1,7 @@
 {
     "name": "youhujun/laravel-extra-base-youhujun",
     "description": "Expansion of the basic capabilities of the Laravel framework",
-	"version": "1.2.1",
+	"version": "1.2.2",
     "license": "MIT",
     "authors": [
         {
@@ -19,7 +19,8 @@
 		"predis/predis": "*",
 		"intervention/image": "*",
 		"doctrine/dbal": "*",
-		"guzzlehttp/guzzle": "*"
+		"guzzlehttp/guzzle": "*",
+		 "youhujun/php-tool-youhujun": "*"
     },
      "require-dev": {
         "barryvdh/laravel-ide-helper": "*"
