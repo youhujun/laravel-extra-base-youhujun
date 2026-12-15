@@ -1,0 +1,108 @@
+<?php
+
+namespace DummyNamespace;
+
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+use App\DTOs\Traits\BaseDTOTrait;
+use Illuminate\Support\Facades\Validator; 
+use App\Exceptions\Common\RuleException; 
+use App\Rules\Pub\Required;
+use App\Rules\Pub\Numeric;
+use App\Rules\Pub\CheckUnique;
+use App\Rules\Pub\CheckString;
+use App\Rules\Pub\CheckBetween;
+use App\Rules\Pub\CheckArray;
+use App\Rules\Pub\FormatTime;
+use App\Rules\Pub\ChineseCodeNumberLine;
+
+/**
+ * 为了方便前端typescript推倒类型,约束如下:
+ * 1前端的所有类型直接在DocParams注解中指定
+ * 2类型约定: 基础类型 只有UidType(雪花id),CascaderArrayType(带cascader字样表示级联数组),number,string,数组只有 number[],string[]和UidType[], 其余类型只要是枚举全部用首字母大写开头+Type定义为联合类型,前端弃用枚举,改用联合类型替代
+ * 3 DocParams注解中,如果有delete=1 表示前端类型并不需要这个字段,只是后端为了兼容处理,追加了这个字段,不是直接传递的,一般是根据其他属性处理完后赋值用的
+ * @see 控制器路径
+ */
+#[DocNote('DTO')]
+class DummyClass
+{
+    use BaseDTOTrait;
+    #[DocParams('雪花id',['required'=>1,'type'=>'UidType'])]
+    public ?int $replace_uid = 0;
+    #[DocParams('名称',['required'=>1,'type'=>'string'])]
+    public ?string $name = '';
+	#[DocParams('编码',['required'=>0,'type'=>'string'])]
+    public ?string $code = '';
+    #[DocParams('类型',['required'=>1,'type'=>'Type'])]
+    public ?int $type = 10;
+	#[DocParams('备注',['required'=>1,'type'=>'string'])]
+    public ?string $note = '';
+	#[DocParams('排序',['required'=>1,'type'=>'number'])]
+    public ?int $sort = 100;
+    #[DocParams('地区分类级联',['required'=>1,'type'=>'CascaderArrayType'])]
+    public array $region_cascader_array = [];
+	#[DocParams('地区分类级联级联json',['required'=>0,'type'=>'string','delete'=>1])]
+    public ?string $region_cascader_json = null;
+	
+    #[DocParams('字段映射,核心约定必须实现')]
+    public function getFieldMap(): array
+    {
+         return ['replace_uid', 'name', 'code', 'type','note','sort','region_cascader_array'];
+    }
+
+    #[DocParams('校验规则')]
+    public function rules(): array
+    {
+		$esIndexName = config('common_es.indices.replace');
+		
+        return [
+            'replace_uid' => ['bail', new Required(), new Numeric()],
+            //'name' => ['bail', new Required(), new CheckString(), new CheckUnique($esIndexName, 'name','replace_uid',(string)$this->replace_uid)],
+            //'code' => ['bail', 'nullable', new CheckString(), new CheckUnique($esIndexName, 'code','replace_uid',(string)$this->replace_uid)],
+            'type' => ['bail', 'nullable', new Numeric()],
+            'note' => ['bail', 'nullable', new CheckString()],
+            'sort' => ['bail', 'nullable', new Numeric()],
+            'region_cascader_array' => ['bail', new Required(), new CheckArray()]
+        ];
+    }
+
+	#[DocParams('验证字段')]
+    public function validate(array $data): self
+    {
+        // 更新唯一校验需要提前拿到主键uid，供rules内CheckUnique忽略自身
+		$this->replace_uid = isset($data['replace_uid']) ? $data['replace_uid'] : 0;
+
+        $validator = Validator::make($data, $this->rules(), []);
+
+        $validated = $validator->validated();
+
+       $requiredFields = ['replace_uid', 'name','type', 'category_cascader_id_array', 'label_cascader_id_array', 'goods_class_cascader_id_array'];
+	   
+        foreach ($requiredFields as $field) {
+
+            if (!isset($validated[$field])) {
+                throw new RuleException('RuleRequiredError', $field);
+            }
+        }
+
+        $this->fill($validated);
+        $this->formatFields();
+
+        return $this;
+    }
+
+   #[DocParams('格式化|过滤|处理字段')]
+    public function formatFields(): self
+    {
+        // 按需添加格式化逻辑，默认留空即可
+        // 示例：
+        // $this->timestamp = (int)$this->timestamp; // 时间戳转整型
+        // $this->mobile = preg_replace('/\D/', '', $this->mobile); // 手机号去非数字
+		// 统一调用自定义格式化方法 f() 作用是过滤HTML标签/转义实体
+		
+        foreach ($this->getFieldMap() as $field) {
+        	$this->$field = f($this->$field);
+    	}
+        return $this;
+    }
+}

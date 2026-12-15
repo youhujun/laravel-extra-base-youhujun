@@ -1,0 +1,68 @@
+<?php
+
+namespace {{ namespace }};
+
+use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Support\Collection;
+use Illuminate\Http\Request;
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+
+use app\Http\Resources\Template\V1\Es\Replace\EsReplaceResource;
+
+#[DocNote('集合')]
+class {{ class }} extends ResourceCollection
+{
+
+	#[DocNote('指示是否应保留资源的集合原始键')]
+    public bool $preserveKeys = true;
+
+	#[DocNote('返回码')]
+    public array $codeArray;
+
+	#[DocNote('下载地址')]
+    public string $download;
+
+	#[DocNote('禁止中文转 Unicode')]
+    protected int $encodingOptions = JSON_UNESCAPED_UNICODE;
+
+
+    #[DocParams('Create a new resource instance.',['resource'=>['type'=>'mixed','note'=>'资源对象'],'codeArray'=>['type'=>'array','note'=>'返回码'],'relateMapCollection'=>['type'=>'Collection|null','note'=>'关联数据集合'],'originCollection'=>['type'=>'Collection|null','note'=>'源数据集合'],'download'=>['type'=>'string|null','note'=>'下载地址连接'],'return'=>['type'=>'void']])]
+    public function __construct(  mixed $resource,array $codeArray,?Collection $relateMapCollection= null,?string $download = '')
+    {
+        parent::__construct($resource);
+
+		EsReplaceResource::setRelateMapCollection($relateMapCollection);
+		
+		//自定义资源类名
+		$this->collects = EsReplaceResource::class;
+
+        $this->resource = $this->collectResource($resource);
+
+        $this->codeArray = $codeArray;
+
+        $this->download = $download;
+    }
+
+
+    #[DocParams('Transform the resource collection into an array',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'资源对象'],'return'=>['type'=>'array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable']])]
+    public function toArray(Request $request)
+    {
+        $response = ['data'=>$this->collection];
+
+        return $response;
+    }
+
+	#[DocParams('返回应该和资源一起返回的其他数据数组。',['request'=>['type'=>'\Illuminate\Http\Request','note'=>'资源对象'],'return'=>['type'=>'array','note'=>'返回结果']])]
+    public function with(Request $request)
+    {
+        $data = $this->codeArray;
+
+        if(!is_null($this->download))
+        {
+            $data['download']= $this->download;
+        }
+
+        return  $data;
+    }
+}

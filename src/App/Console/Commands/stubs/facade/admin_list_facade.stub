@@ -1,0 +1,102 @@
+<?php
+
+namespace DummyNamespace;
+
+use Illuminate\Support\Facades\Facade;
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+
+//DTO
+use App\DTOs\{{ path }}\{{ model-name }}\Get{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Update{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Disable{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Delete{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\MultipleDisable{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\MultipleDelete{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Default{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Find{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\List{{ model-name }}DTO;
+use App\DTOs\{{ path }}\{{ model-name }}\Option{{ model-name }}DTO;
+
+//模型
+use App\Models\LaravelFastApi\V1\Admin\Admin;
+
+/**
+ * @see \App\Services\Facade\{{ path }}\{{ model-name }}\Admin{{ model-name }}FacadeService
+ */
+#[DocNote('门面代理')]
+class DummyClass extends Facade
+{
+	#[DocParams('静态代理方法', ['return' => ['type' => 'string', 'note' => '绑定门面服务的类名']])]
+    protected static function getFacadeAccessor()
+    {
+        return "DummyClass";
+    }
+
+	#[DocParams('测试方法', ['return' => ['type' => 'mixed', 'note' => '测试方法']])]
+	public static function test():mixed
+	{
+		 return static::getFacadeRoot()->test();
+	}
+
+	#[DocParams('获取列表', ['requestDTO' => ['type' => '\ App\DTOs\{{ path }}\{{ model-name }}\Get{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function get{{ model-name }}(Get{{ model-name }}DTO $requestDTO, ?Admin $adminObject)
+	{
+		return static::getFacadeRoot()->get{{ model-name }}($requestDTO, $adminObject);
+	}
+
+	#[DocParams('添加', ['requestDTO' => ['type' => '\ App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function add{{ model-name }}(Add{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->add{{ model-name }}($requestDTO, $adminObject);
+	}
+
+	#[DocParams('关联批量添加', ['requestDTO' => ['type' => '\ App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public  static function bind{{ model-name }}(Add{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->bind{{ model-name }}($requestDTO, $adminObject);
+	}
+
+	#[DocParams('更新', ['requestDTO' => ['type' => ' App\DTOs\{{ path }}\{{ model-name }}\Update{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function update{{ model-name }}(Update{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->update{{ model-name }}($requestDTO, $adminObject);
+	}
+
+	#[DocParams('删除', ['requestDTO' => ['type' => ' App\DTOs\{{ path }}\{{ model-name }}\Delete{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function delete{{ model-name }}(Delete{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->delete{{ model-name }}($requestDTO, $adminObject);
+	}
+
+	#[DocParams('批量删除', ['requestDTO' => ['type' => '\ App\DTOs\{{ path }}\{{ model-name }}\MultipleDelete{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function multipleDelete{{ model-name }}(MultipleDelete{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->multipleDelete{{ model-name }}($requestDTO, $adminObject);
+	}
+
+	#[DocParams('禁用', ['requestDTO' => ['type' => '\ App\DTOs\{{ path }}\{{ model-name }}\Disable{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function disable{{ model-name }}(Disable{{ model-name }}DTO  $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->disable{{ model-name }}($requestDTO, $adminObject);
+	}
+
+	#[DocParams('批量禁用', ['requestDTO' => ['type' => '\ App\DTOs\{{ path }}\{{ model-name }}\MultipleDisable{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function multipleDisable{{ model-name }}(MultipleDisable{{ model-name }}DTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->multipleDisable{{ model-name }}($requestDTO, $adminObject);
+	}
+
+	#[DocParams('获取默认选项配合前端', ['requestDTO' => ['type' => '\ App\DTOs\{{ path }}\{{ model-name }}\Default{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function default{{ model-name }}(Default{{ model-name }}DTO $requestDTO, ?Admin $adminObject)
+	{
+		return static::getFacadeRoot()->default{{ model-name }}($requestDTO, $adminObject);
+	}
+
+	#[DocParams('获取默认选项配合前端', ['requestDTO' => ['type' => '\ App\DTOs\{{ path }}\{{ model-name }}\Find{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function find{{ model-name }}(Find{{ model-name }}DTO $requestDTO, ?Admin $adminObject)
+	{
+		return static::getFacadeRoot()->find{{ model-name }}($requestDTO, $adminObject);
+	}
+}

@@ -1,0 +1,20 @@
+<?php
+
+namespace DummyNamespace;
+
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+
+/**
+ * 为了方便前端typescript推倒类型,约束如下:
+ * 1前端的所有类型直接在DocParams注解中指定
+ * 2类型约定: 基础类型 只有UidType(雪花id),CascaderArrayType(带cascader字样表示级联数组),number,string,数组只有 number[],string[]和UidType[], 其余类型只要是枚举全部用首字母大写开头+Type定义为联合类型,前端弃用枚举,改用联合类型替代
+ * 3 DocParams注解中,如果有delete=1 表示前端类型并不需要这个字段,只是后端为了兼容处理,追加了这个字段,不是直接传递的,一般是根据其他属性处理完后赋值用的
+ * @see \App\Http\Controllers\{{ path }}\{{ model-name }}Controller
+ */
+#[DocNote('DTO')]
+class DummyClass
+{
+	#[DocParams('数据创建时间',['required'=>0,'type'=>'string'])]
+    public string $created_at = '';
+}

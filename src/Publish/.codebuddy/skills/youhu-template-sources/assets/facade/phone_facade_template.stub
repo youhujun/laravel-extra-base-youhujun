@@ -1,0 +1,48 @@
+<?php
+
+namespace {{ namespace }};
+
+use Illuminate\Support\Facades\Facade;
+
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+
+//DTO
+use App\DTOs\Template\V1\Replace\GetReplaceDTO;
+use App\DTOs\Template\V1\Replace\AddReplaceDTO;
+use App\DTOs\Template\V1\Replace\ShowReplaceDTO;
+
+//模型
+use App\Models\LaravelFastApi\V1\User\User;
+
+/**
+ * @see \App\Services\Facade\Template\V1\Replace\EsReplacePhoneFacadeService
+ */
+#[DocNote('门面代理')]
+class EsReplaceAdminListFacade extends Facade
+{
+	#[DocParams('静态代理方法', ['return' => ['type' => 'string', 'note' => '绑定门面服务的类名']])]
+    protected static function getFacadeAccessor()
+    {
+        return "EsReplaceFacade";
+    }
+
+	#[DocParams('添加', ['requestDTO' => ['type' => '\App\DTOs\Template\V1\Replace\AddReplaceDTO', 'note' => '请求DTO'], 'adminObject' => ['type' => '\App\Models\LaravelFastApi\V1\User\User', 'note' => '登录用户对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function addReplace(AddReplaceDTO $requestDTO, User $userObject)
+	{
+		return static::getFacadeRoot()->addReplace($requestDTO, $userObject);
+	}
+
+	#[DocParams('获取申请开店列表', ['requestDTO' => ['type' => '\App\DTOs\YouHuShop\V1\Phone\User\Shop\GetReplaceDTO', 'note' => '请求DTO'], 'userObject' => ['type' => 'App\Models\LaravelFastApi\V1\User\User', 'note' => '登录用户对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function getReplace(GetReplaceDTO $requestDTO, User $userObject) 
+	{
+		return static::getFacadeRoot()->getReplace($requestDTO, $userObject);
+	}
+
+	#[DocParams('查看申请开店详情', ['requestDTO' => ['type' => 'App\DTOs\Template\V1\Replace\ShowReplaceDTO', 'note' => '请求DTO'], 'userObject' => ['type' => 'App\Models\LaravelFastApi\V1\User\User', 'note' => '登录用户对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function showReplace(ShowReplaceDTO $requestDTO, User $userObject) 
+	{
+		return static::getFacadeRoot()->showReplace($requestDTO, $userObject);
+	}
+}

@@ -1,0 +1,93 @@
+<?php
+
+namespace {{ namespace }};
+
+use Illuminate\Support\Facades\Facade;
+
+//注解
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+//DTO
+use App\DTOs\Template\V1\Replace\GetReplaceDTO;
+use App\DTOs\Template\V1\Replace\AddReplaceDTO;
+use App\DTOs\Template\V1\Replace\UpdateReplaceDTO;
+use App\DTOs\Template\V1\Replace\DisableReplaceDTO;
+use App\DTOs\Template\V1\Replace\DeleteReplaceDTO;
+use App\DTOs\Template\V1\Replace\MultipleDeleteReplaceDTO;
+use App\DTOs\Template\V1\Replace\GetDefaultReplaceDTO;
+use App\DTOs\Template\V1\Replace\FindReplaceDTO;
+//Model
+use App\Models\LaravelFastApi\V1\Admin\Admin;
+
+/**
+ * @see app\Services\Facade\Template\V1\Replace\EsReplaceAdminListFacadeService
+ */
+#[DocNote('门面代理')]
+class EsReplaceAdminListFacade extends Facade
+{
+	#[DocParams('静态代理方法', ['return' => ['type' => 'string', 'note' => '绑定门面服务的类名']])]
+    protected static function getFacadeAccessor()
+    {
+        return "EsReplaceFacade";
+    }
+
+	#[DocParams('excel批量导入数据', ['path' => ['type' => 'string', 'note' => '文件路径'], 'return' => ['type' => 'void']])]
+	public static function importData(string $path): bool
+	{
+		return static::getFacadeRoot()->importData($path);
+	}
+
+	#[DocParams('获取列表', ['requestDTO' => ['type' => '\App\DTOs\Template\V1\Replace\GetReplaceDTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function getReplace(GetReplaceDTO $requestDTO, ?Admin $adminObject)
+	{
+		return static::getFacadeRoot()->getReplace($requestDTO, $adminObject);
+	}
+
+	#[DocParams('关联批量添加', ['requestDTO' => ['type' => '\App\DTOs\Template\V1\Replace\AddReplaceDTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function bindReplace(AddReplaceDTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->bindReplace($requestDTO, $adminObject);
+	}
+
+	#[DocParams('更新', ['requestDTO' => ['type' => '\App\DTOs\Template\V1\Replace\UpdateReplaceDTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function updateReplace(UpdateReplaceDTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->updateReplace($requestDTO, $adminObject);
+	}
+
+	#[DocParams('禁用', ['requestDTO' => ['type' => '\App\DTOs\Template\V1\Replace\AddReplaceDTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function disableReplace(DisableReplaceDTO  $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->disableReplace($requestDTO, $adminObject);
+	}
+
+	#[DocParams('批量禁用', ['requestDTO' => ['type' => '\App\DTOs\Template\V1\Replace\MultipleDeleteReplaceDTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function multipleDisableReplace(MultipleDeleteReplaceDTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->multipleDisableReplace($requestDTO, $adminObject);
+	}
+
+	#[DocParams('删除', ['requestDTO' => ['type' => '\App\DTOs\Template\V1\Replace\DeleteReplaceDTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function deleteReplace(DeleteReplaceDTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->deleteReplace($requestDTO, $adminObject);
+	}
+
+	#[DocParams('批量删除', ['requestDTO' => ['type' => '\App\DTOs\Template\V1\Replace\MultipleDeleteReplaceDTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function multipleDeleteReplace(MultipleDeleteReplaceDTO $requestDTO, Admin $adminObject)
+	{
+		return static::getFacadeRoot()->multipleDeleteReplace($requestDTO, $adminObject);
+	}
+
+	#[DocParams('获取默认选项配合前端', ['requestDTO' => ['type' => '\App\DTOs\Template\V1\Replace\GetDefaultReplaceDTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function getDefaultReplace(GetDefaultReplaceDTO $requestDTO, ?Admin $adminObject)
+	{
+		return static::getFacadeRoot()->getDefaultReplace($requestDTO, $adminObject);
+	}
+
+	#[DocParams('获取默认选项配合前端', ['requestDTO' => ['type' => '\App\DTOs\Template\V1\Replace\FindReplaceDTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	public static function findReplace(FindReplaceDTO $requestDTO, ?Admin $adminObject)
+	{
+		return static::getFacadeRoot()->findReplace($requestDTO, $adminObject);
+	}
+}

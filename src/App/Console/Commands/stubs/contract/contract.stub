@@ -1,0 +1,17 @@
+<?php
+
+namespace DummyNamespace;
+use App\Attributes\Common\DocNote;
+use App\Attributes\Common\DocParams;
+use App\DTOs\Contracts\V1\{{ business_path }}\DummyClassDTO;
+/**
+ * @see \App\Services\Contract\{{ base_module }}\V1\{{ business_path }}\{{ base_module }}DummyClassService
+ * @see \App\Services\Contract\{{ business_module }}\V1\{{ business_path }}\{{ business_module }}DummyClassService
+ */
+#[DocNote('插件契约')]
+interface  DummyClass 
+{
+	 
+   #[DocParams('契约回调',['DummyClassDTO'=>['type'=>'App\DTOs\Contracts\V1\{{ business_path }}\DummyClassDTO','note'=>'业务DTO'],'return'=>['type'=>'void']])]
+   public function handle(DummyClassDTO $businessContractDTO):void;
+}
