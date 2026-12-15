@@ -5,8 +5,8 @@
  * @Author: youhujun youhu8888@163.com & xueer 
  * @Date: 2026-12-03 04:28:29
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-07 08:18:42
- * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/App/Console/Commands/PerfecrtConfigCommand.php
+ * @LastEditTime: 2026-12-15 15:33:07
+ * @FilePath: \wwwroot\Components\Laravel\youhujun\laravel-extra-base-youhujun\src\App\Console\Commands\PerfecrtConfigCommand.php
  * Copyright (C) 2026 youhujun & xueer . All rights reserved.
  */
 
@@ -142,11 +142,11 @@ class PerfecrtConfigCommand extends Command
 		if (append_env_item('AES_KEY', <<<'ENV'
 			#common配置
 			#aes加密key
-			AES_KEY=youhujun19880703
+			AES_KEY=<key>
 			#aes加密iv
-			AES_IV=0123456789ABEDEF
+			AES_IV=<iv>
 			#aes加密盐值
-			AES_SALT=youhujun19880703
+			AES_SALT=<salt>
 			#分页大小
 			CHUNK_SIZE=1000
 			CHUNK_SIZE_ES_SYNC=1000
@@ -168,7 +168,7 @@ class PerfecrtConfigCommand extends Command
 			#限流统计周期，单位毫秒。
 			JOB_EVERY_NUMBER=5
 			#默认密码
-			DEFAULT_PASSWORD=abc321
+			DEFAULT_PASSWORD=<PASSWORD>
 			ENV)) {
 			$this->info('common配置已追加');
 		} else {
