@@ -14,7 +14,6 @@ use App\Events\Admin\CommonEvent;
 
 
 /**
- *
  * @see \App\Facades\{{ path }}\{{ model-name }}\Admin{{ model-name }}Facade
  */
 #[DocNote('门面服务')]

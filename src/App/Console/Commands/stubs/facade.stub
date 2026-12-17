@@ -22,6 +22,6 @@ class DummyClass extends Facade
 	#[DocParams('测试方法', ['return' => ['type' => 'mixed', 'note' => '测试方法']])]
 	public static function test():mixed
 	{
-		 return static::getFacadeRoot()->test();
+		 return self::getFacadeRoot()->test();
 	}
 }
