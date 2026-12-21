@@ -30,37 +30,37 @@ class DummyClass extends Facade
 	#[DocParams('测试方法', ['return' => ['type' => 'mixed', 'note' => '测试方法']])]
 	public static function test():mixed
 	{
-		 return static::getFacadeRoot()->test();
+		 return self::getFacadeRoot()->test();
 	}
 
 	#[DocParams('获取树形',['adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
     public static function getTree{{ model-name }}(?Admin $adminObject)
 	{
-		return static::getFacadeRoot()->getTree{{ model-name }}($adminObject);
+		return self::getFacadeRoot()->getTree{{ model-name }}($adminObject);
 	}
 
 	#[DocParams('添加', ['requestDTO' => ['type' => '\{{ dtoNamespace }}\Add{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
 	public static function add{{ model-name }}(Add{{ model-name }}DTO $requestDTO, Admin $adminObject)
 	{
-		return static::getFacadeRoot()->add{{ model-name }}($requestDTO, $adminObject);
+		return self::getFacadeRoot()->add{{ model-name }}($requestDTO, $adminObject);
 	}
 
 	#[DocParams('更新', ['requestDTO' => ['type' => '{{ dtoNamespace }}\Update{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
 	public static function update{{ model-name }}(Update{{ model-name }}DTO $requestDTO, Admin $adminObject)
 	{
-		return static::getFacadeRoot()->update{{ model-name }}($requestDTO, $adminObject);
+		return self::getFacadeRoot()->update{{ model-name }}($requestDTO, $adminObject);
 	}
 
 	#[DocParams('移动树形',['requestDTO'=>['type'=>'{{ dtoNamespace }}\Move{{ model-name }}DTO','note'=>'请求DTO'],'adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
     public static function move{{ model-name }}(Move{{ model-name }}DTO $requestDTO, Admin $adminObject)
     {
-		return static::getFacadeRoot()->move{{ model-name }}($requestDTO, $adminObject);
+		return self::getFacadeRoot()->move{{ model-name }}($requestDTO, $adminObject);
 	}
 
 	#[DocParams('删除', ['requestDTO' => ['type' => '{{ dtoNamespace }}\Delete{{ model-name }}DTO', 'note' => '请求DTO'], 'adminObject' => ['type' => 'App\Models\LaravelFastApi\V1\Admin\Admin', 'note' => '管理员对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
 	public static function delete{{ model-name }}(Delete{{ model-name }}DTO $requestDTO, Admin $adminObject)
 	{
-		return static::getFacadeRoot()->delete{{ model-name }}($requestDTO, $adminObject);
+		return self::getFacadeRoot()->delete{{ model-name }}($requestDTO, $adminObject);
 	}
 
 	

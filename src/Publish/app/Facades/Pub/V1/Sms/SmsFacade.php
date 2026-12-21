@@ -32,24 +32,24 @@ class SmsFacade extends Facade
     #[DocParams('发送验证码', ['phone' => ['type' => 'string', 'note' => '手机号'], 'return' => ['type' => 'int', 'note' => '发送结果']])]
     public static function sendVerifyCode(string $phone)
     {
-        return static::getFacadeRoot()->sendVerifyCode($phone);
+        return self::getFacadeRoot()->sendVerifyCode($phone);
     }
 
     #[DocParams('发送注册验证码', ['phone' => ['type' => 'string', 'note' => '手机号'], 'return' => ['type' => 'int', 'note' => '发送结果']])]
     public static function sendUserRegisterCode(string $phone)
     {
-        return static::getFacadeRoot()->sendUserRegisterCode($phone);
+        return self::getFacadeRoot()->sendUserRegisterCode($phone);
     }
 
     #[DocParams('获取存储在redis的验证码', ['phone' => ['type' => 'string', 'note' => '手机号'], 'return' => ['type' => 'string', 'note' => '验证码']])]
     public static function getVerifyCode(string $phone)
     {
-        return static::getFacadeRoot()->getVerifyCode($phone);
+        return self::getFacadeRoot()->getVerifyCode($phone);
     }
 
     #[DocParams('获取用户注册码', ['phone' => ['type' => 'string', 'note' => '手机号'], 'return' => ['type' => 'string', 'note' => '注册验证码']])]
     public static function getUserRegisterCode(string $phone)
     {
-        return static::getFacadeRoot()->getUserRegisterCode($phone);
+        return self::getFacadeRoot()->getUserRegisterCode($phone);
     }
 }

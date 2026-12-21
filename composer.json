@@ -19,8 +19,7 @@
 		"predis/predis": "*",
 		"intervention/image": "*",
 		"doctrine/dbal": "*",
-		"guzzlehttp/guzzle": "*",
-		"youhujun/php-tool-youhujun": "*"
+		"guzzlehttp/guzzle": "*"
     },
      "require-dev": {
         "barryvdh/laravel-ide-helper": "*"

@@ -41,6 +41,6 @@ class ApiRequestFacade extends Facade
     #[DocParams('解码并执行API请求',['user_uid'=>['type'=>'string','note'=>'用户唯一标识'],'url'=>['type'=>'string','note'=>'请求的API地址'],'paramsArray'=>['type'=>'array','note'=>'请求参数数组，每个参数值将被AES加密'],'originServiceFlag'=>['type'=>'string','note'=>'服务标识，默认为youhu-base'],'return'=>['type'=>'string','note'=>'API请求的原始响应结果'],'throws'=>['type'=>'CommonException','note'=>'当服务标识为空时抛出异常']])]
     public static function decoder(string $user_uid, string $url, array $paramsArray, string $originServiceFlag = 'youhu-base'):string
     {
-        return static::getFacadeRoot()->decoder($user_uid, $url, $paramsArray, $originServiceFlag);
+        return self::getFacadeRoot()->decoder($user_uid, $url, $paramsArray, $originServiceFlag);
     }
 }

@@ -36,6 +36,6 @@ class TencentSmsFacade extends Facade
     #[DocParams('发送短信验证码', ['sendSmsDTO' => ['type' => '\\App\\DTOs\\Pub\\V1\\Sms\\Tencent\\SendSmsDTO', 'note' => '短信发送DTO'], 'return' => ['type' => 'bool', 'note' => '发送结果']])]
     public static function sendSms(SendSmsDTO $sendSmsDTO): bool
     {
-        return static::getFacadeRoot()->sendSms($sendSmsDTO);
+        return self::getFacadeRoot()->sendSms($sendSmsDTO);
     }
 }

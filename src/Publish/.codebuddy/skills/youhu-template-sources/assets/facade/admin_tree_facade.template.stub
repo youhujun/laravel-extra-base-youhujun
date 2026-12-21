@@ -29,30 +29,30 @@ class EsReplaceAdminTreeFacade extends Facade
 	#[DocParams('获取树形',['adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
     public static function getTreeReplace(?Admin $adminObject)
 	{
-		return static::getFacadeRoot()->getTreeReplace($adminObject);
+		return self::getFacadeRoot()->getTreeReplace($adminObject);
 	}
 
 	#[DocParams('添加树形',['requestDTO'=>['type'=>'App\DTOs\Template\V1\Replace\AddReplaceDTO','note'=>'请求DTO'],'adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
     public static function addReplace(AddReplaceDTO $requestDTO, Admin $adminObject)
 	{
-		return static::getFacadeRoot()->addReplace($requestDTO, $adminObject);
+		return self::getFacadeRoot()->addReplace($requestDTO, $adminObject);
 	}
 
 	 #[DocParams('更新树形',['requestDTO'=>['type'=>'App\DTOs\Template\V1\Replace\UpdateReplaceDTO','note'=>'请求DTO'],'adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
     public static function updateReplace(UpdateReplaceDTO $requestDTO, Admin $adminObject)
 	{
-		return static::getFacadeRoot()->updateReplace($requestDTO, $adminObject);
+		return self::getFacadeRoot()->updateReplace($requestDTO, $adminObject);
 	}
 
 	#[DocParams('移动树形',['requestDTO'=>['type'=>'App\DTOs\Template\V1\Replace\MoveReplaceDTO','note'=>'请求DTO'],'adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
     public static function moveReplace(MoveReplaceDTO $requestDTO, Admin $adminObject)
     {
-		return static::getFacadeRoot()->moveReplace($requestDTO, $adminObject);
+		return self::getFacadeRoot()->moveReplace($requestDTO, $adminObject);
 	}
 
 	#[DocParams('删除树形',['requestDTO'=>['type'=>'App\DTOs\Template\V1\Replace\DeleteReplaceDTO','note'=>'请求DTO'],'adminObject'=>['type'=>'App\Models\LaravelFastApi\V1\Admin\Admin','note'=>'管理员对象'],'return'=>['type'=>'array','note'=>'返回格式数据']])]
     public static function deleteReplace(DeleteReplaceDTO $requestDTO, Admin $adminObject)
     {
-		return static::getFacadeRoot()->deleteReplace($requestDTO, $adminObject);
+		return self::getFacadeRoot()->deleteReplace($requestDTO, $adminObject);
 	}
 }
