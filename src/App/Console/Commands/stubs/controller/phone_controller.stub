@@ -24,6 +24,7 @@ use App\DTOs\{{ path }}\{{ model-name }}\Find{{ model-name }}DTO;
 use App\DTOs\{{ path }}\{{ model-name }}\Move{{ model-name }}DTO;
 use App\DTOs\{{ path }}\{{ model-name }}\List{{ model-name }}DTO;
 use App\DTOs\{{ path }}\{{ model-name }}\Option{{ model-name }}DTO;
+use App\Models\LaravelFastApi\V1\User\User;
 //Facade
 use App\Facades\Common\V1\Front\FrontEndTypeFacade;
 use App\Facades\{{ path }}\{{ model-name }}\Phone{{ model-name }}Facade;
@@ -41,7 +42,7 @@ class {{ class }} extends Controller
 
         $result = code(\config('phone_code.PhoneAuthError'));
 
-        if (Gate::forUser($userObject)->allows('phone-user-role')) {
+        if ($userObject instanceof User && Gate::forUser($userObject)->allows('phone-user-role'))  {
             $requestDTO = (new Get{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);
@@ -60,7 +61,7 @@ class {{ class }} extends Controller
 
 		$result = code(\config('phone_code.PhoneAuthError'));
 
-		if (Gate::forUser($userObject)->allows('phone-user-role')) {
+		if ($userObject instanceof User && Gate::forUser($userObject)->allows('phone-user-role'))  {
             $requestDTO = (new Add{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);
@@ -80,7 +81,7 @@ class {{ class }} extends Controller
 
 		$result = code(\config('phone_code.PhoneAuthError'));
 
-		if (Gate::forUser($userObject)->allows('phone-user-role')) {
+		if ($userObject instanceof User && Gate::forUser($userObject)->allows('phone-user-role'))  {
             $requestDTO = (new Update{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);
@@ -100,7 +101,7 @@ class {{ class }} extends Controller
 
 		$result = code(\config('phone_code.PhoneAuthError'));
 
-		if (Gate::forUser($userObject)->allows('phone-user-role')) {
+		if ($userObject instanceof User && Gate::forUser($userObject)->allows('phone-user-role'))  {
             $requestDTO = (new Delete{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);
@@ -120,7 +121,7 @@ class {{ class }} extends Controller
 
 		$result = code(\config('phone_code.PhoneAuthError'));
 
-		if (Gate::forUser($userObject)->allows('phone-user-role')) {
+		if ($userObject instanceof User && Gate::forUser($userObject)->allows('phone-user-role'))  {
             $requestDTO = (new MultipleDelete{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);

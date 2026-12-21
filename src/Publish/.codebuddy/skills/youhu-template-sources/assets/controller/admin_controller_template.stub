@@ -41,7 +41,7 @@ class {{ class }} extends Controller
 
         $result = code(\config('admin_code.AdminAuthError'));
 
-        if (Gate::forUser($adminObject)->allows('admin-role')) {
+        if ($adminObject instanceof Admin && Gate::forUser($adminObject)->allows('admin-role')) {
             $requestDTO = (new Get{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);
@@ -61,7 +61,7 @@ class {{ class }} extends Controller
 
         $result = code(\config('admin_code.AdminAuthError'));
 
-        if (Gate::forUser($adminObject)->allows('admin-role')) {
+        if ($adminObject instanceof Admin && Gate::forUser($adminObject)->allows('admin-role')) {
             $requestDTO = (new Add{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);
@@ -79,7 +79,7 @@ class {{ class }} extends Controller
 
         $result = code(\config('admin_code.AdminAuthError'));
 
-        if (Gate::forUser($adminObject)->allows('admin-role')) {
+        if ($adminObject instanceof Admin && Gate::forUser($adminObject)->allows('admin-role')) {
             $requestDTO = (new Update{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);
@@ -100,7 +100,7 @@ class {{ class }} extends Controller
 
         $result = code(\config('admin_code.AdminAuthError'));
 
-        if (Gate::forUser($adminObject)->allows('admin-role')) {
+        if ($adminObject instanceof Admin && Gate::forUser($adminObject)->allows('admin-role')) {
             $requestDTO = (new Delete{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);
@@ -119,7 +119,7 @@ class {{ class }} extends Controller
 
         $result = code(\config('admin_code.AdminAuthError'));
 
-        if (Gate::forUser($adminObject)->allows('admin-role')) {
+        if ($adminObject instanceof Admin && Gate::forUser($adminObject)->allows('admin-role')) {
             $requestDTO = (new MultipleDelete{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);
@@ -138,7 +138,7 @@ class {{ class }} extends Controller
 
         $result = code(\config('admin_code.AdminAuthError'));
 
-        if (Gate::forUser($adminObject)->allows('admin-role')) {
+        if ($adminObject instanceof Admin && Gate::forUser($adminObject)->allows('admin-role')) {
             $requestDTO = (new Disable{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);
@@ -157,7 +157,7 @@ class {{ class }} extends Controller
 
         $result = code(\config('admin_code.AdminAuthError'));
 
-        if (Gate::forUser($adminObject)->allows('admin-role')) {
+        if ($adminObject instanceof Admin && Gate::forUser($adminObject)->allows('admin-role')) {
             $requestDTO = (new MultipleDisable{{ model-name }}DTO())->validate($request->all());
 
             p($requestDTO);
@@ -176,7 +176,7 @@ class {{ class }} extends Controller
 
 		$adminObject = Auth::guard('admin_token')->user();
 
-		if (Gate::forUser($adminObject)->allows('admin-role')) {
+		if ($adminObject instanceof Admin && Gate::forUser($adminObject)->allows('admin-role')) {
 			$requestDTO = (new Default{{ model-name }}DTO())->validate($request->all());
 
 			p($requestDTO);
@@ -195,7 +195,7 @@ class {{ class }} extends Controller
 
 		$result = code(\config('admin_code.AdminAuthError'));
 
-		if (Gate::forUser($adminObject)->allows('admin-role')) {
+		if ($adminObject instanceof Admin && Gate::forUser($adminObject)->allows('admin-role')) {
 			$requestDTO = (new Find{{ model-name }}DTO())->validate($request->all());
 
 			p($requestDTO);
@@ -214,7 +214,7 @@ class {{ class }} extends Controller
 
 		$result = code(\config('admin_code.AdminAuthError'));
 
-		if (Gate::forUser($adminObject)->allows('admin-role')) {
+		if ($adminObject instanceof Admin && Gate::forUser($adminObject)->allows('admin-role')) {
 			$requestDTO = (new Move{{ model-name }}DTO())->validate($request->all());
 
 			p($requestDTO);
