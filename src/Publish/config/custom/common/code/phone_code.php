@@ -16,11 +16,6 @@ $superCodeArray = [
 ];
 //手机系统
 $phoneCodeArray = [
-     //发送异常邮件通知定义
-    'EmailArray' => [
-        //'serverError',
-    ],
-
     //权限失败
     'PhoneAuthError'=>[ 'code'=>10000, 'msg'=>'您不具有操作权限!','error'=>'PhoneAuthError'],
 

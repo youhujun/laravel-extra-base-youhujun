@@ -5,8 +5,8 @@
  * @Author: youhujun youhu8888@163.com & xueer 
  * @Date: 2026-06-16 11:20:42
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-06-16 11:24:28
- * @FilePath: \youhu-laravel-api-13\config\custom\common\code\rule_code.php
+ * @LastEditTime: 2026-12-24 11:37:33
+ * @FilePath: \wwwroot\Components\Laravel\youhujun\laravel-extra-base-youhujun\src\Publish\config\custom\common\code\rule_code.php
  * Copyright (C) 2026 youhujun & xueer . All rights reserved.
  */
 
@@ -34,11 +34,6 @@ $phoneCodeArray = [
 ];
 
 $totalCodeArray =  [
-
-    //发送异常邮件通知定义
-    'EmailArray' =>[
-        //'serverError',
-    ],
 
     /**
      * ******************************common公共模块***************************************

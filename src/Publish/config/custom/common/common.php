@@ -6,8 +6,8 @@
  * @Author: youhujun youhu8888@163.com & xueer
  * @Date: 2026-02-20 22:20:02
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-04 07:24:56
- * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/Publish/config/custom/common/common.php
+ * @LastEditTime: 2026-12-24 01:33:19
+ * @FilePath: \wwwroot\Components\Laravel\youhujun\laravel-extra-base-youhujun\src\Publish\config\custom\common\common.php
  * Copyright (C) 2026 youhujun & xueer. All rights reserved.
  */
 
@@ -35,6 +35,8 @@ return [
         'es_sync' => env('CHUNK_SIZE_ES_SYNC', 1000),
         'data_export' => env('CHUNK_SIZE_EXPORT', 5000),
     ],
+	//是否发送异常通知到邮箱
+    'is_send_exception_notice' => env('IS_SEND_EXCEPTION_NOTICE', true),
     #是否开启系统配置缓存
     'is_cache_system_config' => env('IS_CACEH_SYSTEM_CONFIG', false),
     //是否开启熔断

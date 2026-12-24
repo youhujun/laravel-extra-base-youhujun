@@ -5,7 +5,7 @@
  * @Author: YouHuJun
  * @Date: 2022-02-12 10:43:36
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-13 17:51:01
+ * @LastEditTime: 2026-12-24 11:33:31
  */
 
 namespace YouHuJun\LaravelExtraBase\App\Providers;
@@ -88,12 +88,6 @@ class PublishServiceProvider extends ServiceProvider
            
         ], 'laravel-extra-base-init');
 
-		$this->publishes([
-           
-            __DIR__.'/../../Publish/app/bootstrap/app.php' => base_path('app/bootstrap/app.php'),
-           
-        ], 'laravel-extra-base-init');
-		
         //发布计划任务
         $this->publishes([
             __DIR__.'/../../Publish/cron/' => base_path('cron'),

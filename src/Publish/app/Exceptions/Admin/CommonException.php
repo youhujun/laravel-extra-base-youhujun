@@ -5,7 +5,7 @@
  * @Author: YouHuJun
  * @Date: 2022-03-26 11:01:07
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-03 22:48:58
+ * @LastEditTime: 2026-12-24 06:58:56
  */
 
 namespace App\Exceptions\Admin;
@@ -24,9 +24,6 @@ class CommonException extends Exception
 
     #[DocParams('日志存储消息')]
     public string $errorMsg;
-
-    #[DocParams('发送邮件通知的错误码,可以在这里定义')]
-    public array $emailArray;
 
     #[DocParams('直接返回容器')]
 	public array $responseArray = [];
@@ -64,22 +61,16 @@ class CommonException extends Exception
              $this->errorKey = 'ServerError';
              $this->errorMsg = "服务器异常";
         }
-
-        $this->emailArray = config('admin_code.EmailArray');
     }
 
 	#[DocParams('发送报告', ['errorKey' => ['type' => 'mixed', 'note' => '错误码或者错误数组'], 'return' => ['type' => 'void']])]
 	public function report()
 	{
-        if(count($this->emailArray) && \in_array( $this->errorKey,$this->emailArray))
-        {
-            em($this,true,true);
-        }
-        else
-        {
-            em($this,true);
+        if(config('common.is_send_exception_notice')){
+             em($this,true,true);
         }
 
+        em($this,true);
 	}
 
 	#[DocParams('渲染返回', ['errorKey' => ['type' => 'mixed', 'note' => '错误码或者错误数组'], 'return' => ['type' => 'void']])]

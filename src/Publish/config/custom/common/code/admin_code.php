@@ -13,11 +13,6 @@
 //后台错误码
 $systemCodeArray = [
 
-    //发送异常邮件通知定义
-    'EmailArray' => [
-        //'serverError',
-    ],
-
     'AddMessageError' => ['code' => 10000, 'msg' => '添加消息错误!','error' => 'AddMessageError'],
     //服务器异常错误  这种情况下是调用公共异常没有传入错误码
     'ServerError' => ['code' => 50000, 'msg' => '服务器异常错误!','error' => 'ServerError'],

@@ -6,8 +6,8 @@
  * @Author: youhujun youhu8888@163.com & xueer
  * @Date: 2026-01-19 11:48:09
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-08 20:24:38
- * @FilePath: /wwwroot/Components/Laravel/youhujun/laravel-extra-base-youhujun/src/config/helper.php
+ * @LastEditTime: 2026-12-23 10:40:10
+ * @FilePath: \api.youhujun.com\vendor\youhujun\laravel-extra-base-youhujun\src\config\helper.php
  * Copyright (C) 2026 youhujun & xueer. All rights reserved.
  */
 
@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Notification;
 use YouHuJun\LaravelExtraBase\App\Attributes\Common\DocParams;
 
 if (!function_exists('plog')) {
-    
+
     #[DocParams('自定义日志记录函数，将数据以JSON格式记录到日志文件', ['data' => ['type' => 'mixed', 'note' => '要记录的数据，可以是任意类型'], 'typeDir' => ['type' => 'string', 'note' => '日志分类目录，默认为common'], 'logFileName' => ['type' => 'string', 'note' => '日志文件名(不含扩展名)，默认为common'], 'return' => ['type' => 'int|false', 'note' => '返回写入的字节数，失败时返回false']])]
     function plog(mixed $data, string $typeDir = 'common', string $logFileName = 'common')
     {
@@ -34,7 +34,7 @@ if (!function_exists('plog')) {
 }
 
 if (!function_exists('convert_to_string')) {
-    
+
     #[DocParams('将数组、对象或Eloquent模型转换为字符串', ['data' => ['type' => 'mixed', 'note' => '要转换的数据，可以是数组、对象或Eloquent模型'], 'return' => ['type' => 'string', 'note' => '转换后的字符串表示']])]
     function convert_to_string(mixed $data):string
     {
@@ -131,7 +131,7 @@ if (!function_exists('em')) {
         }
 
         if ($notification) {
-            if (env('YouHuJun_Publish')) {
+            if (config('help.laravel_extra_base_publish')) {
                 Notification::route('mail', config('mail.exception.email'))
                 ->notify(new \App\Notifications\Common\V1\SendExceptionMessageNoification($msg));
             }

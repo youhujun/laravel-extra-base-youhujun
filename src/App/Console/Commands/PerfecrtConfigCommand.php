@@ -5,7 +5,7 @@
  * @Author: youhujun youhu8888@163.com & xueer 
  * @Date: 2026-12-03 04:28:29
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-15 15:33:07
+ * @LastEditTime: 2026-12-24 01:34:38
  * @FilePath: \wwwroot\Components\Laravel\youhujun\laravel-extra-base-youhujun\src\App\Console\Commands\PerfecrtConfigCommand.php
  * Copyright (C) 2026 youhujun & xueer . All rights reserved.
  */
@@ -151,6 +151,8 @@ class PerfecrtConfigCommand extends Command
 			CHUNK_SIZE=1000
 			CHUNK_SIZE_ES_SYNC=1000
 			CHUNK_SIZE_EXPORT=5000
+			#是否发送异常通知到邮箱
+			IS_SEND_EXCEPTION_NOTICE=false
 			#否是开启熔断保护
 			IS_SELF_PROTECTED=false
 			#是否开启系统配置缓存

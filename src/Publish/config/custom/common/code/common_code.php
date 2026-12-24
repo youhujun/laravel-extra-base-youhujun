@@ -76,11 +76,6 @@ $superCodeArray = [
 
 $totalCodeArray =  [
 
-    //发送异常邮件通知定义
-    'EmailArray' =>[
-        //'serverError',
-    ],
-
      //超时中间件验证失败1
     'TimeError'=>[ 'code'=>90010, 'msg'=>'请求超时','error'=>'TimeError' ],
      //限流中间件验证失败 以及服务提供者1
