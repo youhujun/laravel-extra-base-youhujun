@@ -31,7 +31,7 @@ class DummyClass
     use BaseDTOTrait;
 
     #[DocParams('雪花id',['required'=>1,'type'=>'UidType'])]
-    public ?int $replace_uid = 0;
+    public ?string $replace_uid = 0;
 	#[DocParams('原始手机号',['required'=>1,'type'=>'string'])]
     public string $phone = '';
 	#[DocParams('AES加密手机号',['required'=>0,'type'=>'string','delete'=>1])]
@@ -64,10 +64,10 @@ class DummyClass
     #[DocParams('校验规则')]
     public function rules(): array
     {
-		$esIndexName = config('common_es.indices.replace');
+		$esIndexName = config('common_es.laravel_fast_api.indices.replace');
 
         return [
-            'replace_uid' => ['bail', new Required(), new Numeric()],
+            'replace_uid' => ['bail', new Required(), new CheckString()],
 			//'phone' => ['bail', new Required(), new CheckString(), new Phone(), new CheckUnique($esIndexName, 'phone')],
             //'name' => ['bail', new Required(), new CheckString(), new CheckUnique($esIndexName, 'name')],
             //'code' => ['bail', 'nullable', new CheckString(), new CheckUnique($esIndexName, 'code')],

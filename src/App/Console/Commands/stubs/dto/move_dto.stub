@@ -27,7 +27,7 @@ use App\Rules\Pub\ChineseCodeNumberLine;
 class DummyClass
 {
     use BaseDTOTrait;
-    #[DocParams('id',['required'=>1,'type'=>'IdType'])]
+    #[DocParams('id',['required'=>1,'type'=>'number'])]
     public int|string $id = 0;
     #[DocParams('父级id',['required'=>1,'type'=>'number'])]
     public int $parent_id = 0;

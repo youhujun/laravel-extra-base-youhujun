@@ -18,7 +18,7 @@ use App\Attributes\Common\DocParams;
 class DummyClass
 {
     #[DocParams('雪花id',['required'=>1,'type'=>'UidType']),]
-    public int $replace_uid = 0;
+    public string $replace_uid = 0;
 	
     
 }

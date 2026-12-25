@@ -43,7 +43,7 @@ class DummyClass
     public function rules(): array
     {
         return [
-            'replace_uid' => ['bail', new Required(), new Numeric()],
+            'replace_uid' => ['bail', new Required(), new CheckString()],
 			'is_delete' => ['bail', new Required(), new Numeric()],
         ];
     }
