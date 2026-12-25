@@ -14,7 +14,7 @@ use App\Facades\Es\V1\Pub\EsQueryFacade;
 use App\Facades\Shard\V1\ShardHelperFacade;
 use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
 use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
-use App\Services\Facade\Traits\V1\Es\EsAlwaysService;
+use App\Services\Facade\Es\V1\Trait\EsAlwaysTraitService;
 use App\Exceptions\Admin\CommonException;
 use App\Events\Admin\CommonEvent;
 //DTO
@@ -46,7 +46,7 @@ use App\Contracts\V1\{{ path }}\{{ model-name }}\Do{{ model-name }}HandlerContra
 #[DocNote('门面服务')]
 class DummyClass
 {
-	use EsAlwaysService;
+	use EsAlwaysTraitService;
 
 	#[DocParams('测试方法')]
 	public function test()

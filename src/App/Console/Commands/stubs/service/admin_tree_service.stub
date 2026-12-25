@@ -10,7 +10,7 @@ use App\Attributes\Common\DocNote;
 use App\Attributes\Common\DocParams;
 use App\Exceptions\Admin\CommonException;
 use App\Events\Admin\CommonEvent;
-use App\Services\Facade\Traits\V1\Es\EsAlwaysService;
+use App\Services\Facade\Es\V1\Trait\EsAlwaysTraitService;
 //DTO
 use App\DTOs\{{ path }}\{{ model-name }}\Add{{ dtoBaseClass }}DTO;
 use App\DTOs\{{ path }}\{{ model-name }}\Update{{ dtoBaseClass }}DTO;
@@ -31,7 +31,7 @@ use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Collection;
 #[DocNote('门面服务')]
 class DummyClass
 {
-    use EsAlwaysService;
+    use EsAlwaysTraitService;
 	#[DocParams('测试方法')]
     public function test()
     {
