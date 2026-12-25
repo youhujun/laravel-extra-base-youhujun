@@ -59,15 +59,15 @@ class LaravelExtraBaseServiceProvider extends ServiceProvider
 
             foreach ($bindings as $binding) {
                 $processedBinding = match (true) {
-                    // 字符串用双引号包裹，避免单引号转义
-                    is_string($binding) => "\"" . $binding . "\"",
+                    // 字符串用单引号包裹，转义内部单引号，符合 MySQL 语法
+                    is_string($binding) => "'" . str_replace("'", "\\'", $binding) . "'",
                     is_bool($binding) => $binding ? '1' : '0',
                     is_null($binding) => 'NULL',
-                    // 时间日期也用双引号包裹
-                    $binding instanceof \DateTimeInterface => "\"" . $binding->format('Y-m-d H:i:s') . "\"",
+                    // 时间日期也用单引号包裹
+                    $binding instanceof \DateTimeInterface => "'" . $binding->format('Y-m-d H:i:s') . "'",
                     is_array($binding) => implode(',', array_map(function ($item) {
-                        // 数组中的字符串同样用双引号
-                        return is_string($item) ? "\"" . $item . "\"" : $item;
+                        // 数组中的字符串同样用单引号
+                        return is_string($item) ? "'" . str_replace("'", "\\'", $item) . "'" : $item;
                     }, $binding)),
                     default => $binding
                 };
