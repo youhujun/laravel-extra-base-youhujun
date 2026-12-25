@@ -28,7 +28,7 @@ class DummyClass
 {
     use BaseDTOTrait;
     #[DocParams('雪花id',['required'=>1,'type'=>'UidType'])]
-    public string $replace_uid = 0;
+    public string $replace_uid = '';
     #[DocParams('状态',['required'=>1,'type'=>'number'])]
     public int $status = 0;
 
@@ -42,7 +42,7 @@ class DummyClass
     public function rules(): array
     {
         return [
-            'replace_uid' => ['bail', new Required(), new CheckString()],
+            'replace_uid' => ['bail', new Required(), new Numeric()],
             'status' => ['bail', new Required(), new Numeric()],
         ];
     }
