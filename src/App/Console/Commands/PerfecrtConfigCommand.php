@@ -5,7 +5,7 @@
  * @Author: youhujun youhu8888@163.com & xueer 
  * @Date: 2026-12-03 04:28:29
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-24 01:34:38
+ * @LastEditTime: 2026-12-27 01:07:18
  * @FilePath: \wwwroot\Components\Laravel\youhujun\laravel-extra-base-youhujun\src\App\Console\Commands\PerfecrtConfigCommand.php
  * Copyright (C) 2026 youhujun & xueer . All rights reserved.
  */
@@ -107,6 +107,15 @@ class PerfecrtConfigCommand extends Command
 			DB_USERNAME_DS_0=${DB_USERNAME}
 			DB_PASSWORD_DS_0=${DB_PASSWORD}
 			DB_SOCKET_DS_0=${DB_SOCKET}
+
+			# ds_1配置（和mysql一致）
+			DB_URL_DS_1=
+			DB_HOST_DS_1=${DB_HOST}
+			DB_PORT_DS_1=${DB_PORT}
+			DB_DATABASE_DS_1=${DB_DATABASE}
+			DB_USERNAME_DS_1=${DB_USERNAME}
+			DB_PASSWORD_DS_1=${DB_PASSWORD}
+			DB_SOCKET_DS_1=${DB_SOCKET}
 			ENV)) {
 			$this->info('数据库配置已追加');
 		} else {

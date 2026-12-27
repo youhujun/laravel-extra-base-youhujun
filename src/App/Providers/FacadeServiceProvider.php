@@ -6,7 +6,7 @@
  * @Author: YouHuJun
  * @Date: 2021-05-30 23:14:35
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-08 02:43:48
+ * @LastEditTime: 2026-12-27 05:40:24
  */
 
 namespace YouHuJun\LaravelExtraBase\App\Providers;
@@ -22,11 +22,10 @@ class FacadeServiceProvider extends ServiceProvider
     public function register()
     {
         if (\config('laravel_extra_base.runing')) {
-            
+            //助手门面
+			$this->publishHelpFacade();
             //公共第三方门面
             $this->publishPubFacade();
-
-            
             //模版
             $this->publishFacade();
         } 
@@ -37,15 +36,20 @@ class FacadeServiceProvider extends ServiceProvider
     {
     }
 
-		#[DocParams('公共的门面 第三方跟业务无关', [ 'return' => ['type' => 'void', 'note' => '']])]
+	#[DocParams('助手门面', [ 'return' => ['type' => 'void', 'note' => '']])]
+    protected function publishHelpFacade()
+	{
+		//前段type自动生成
+        $this->app->bind('FrontEndTypeFacade', \App\Services\Facade\Help\V1\Front\FrontEndTypeFacadeService::class);
+		// API验签鉴权
+        $this->app->bind('ApiAuthFacade', \App\Services\Facade\Help\V1\Api\Auth\ApiAuthFacadeService::class);
+        //API请求处理
+        $this->app->bind('ApiRequestFacade', \App\Services\Facade\Help\V1\Api\Request\ApiRequestFacadeService::class);
+	}
+
+	#[DocParams('公共的门面 第三方跟业务无关', [ 'return' => ['type' => 'void', 'note' => '']])]
     protected function publishPubFacade()
     {
-        
-		// API验签鉴权
-        $this->app->bind('ApiAuthFacade', \App\Services\Facade\Pub\V1\Api\Auth\ApiAuthFacadeService::class);
-        //API请求处理
-        $this->app->bind('ApiRequestFacade', \App\Services\Facade\Pub\V1\Api\Request\ApiRequestFacadeService::class);
-
         //地图位置
         $this->app->bind('TencentMapFacade', \App\Services\Facade\Pub\V1\Map\TencentMapFacadeService::class);
 
