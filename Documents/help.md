@@ -1,9 +1,9 @@
 
 # laravel-extra-base-youhujun组件包助手函数
 
-> 位于组件包 `src\config\` 目录，随 ServiceProvider 自动加载。
-
 ## 内置助手函数
+
+> 位于组件包 `src\config\` 目录，compsoer配置files自动加载。
 
 ### helper.php
 
