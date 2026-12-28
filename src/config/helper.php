@@ -6,8 +6,8 @@
  * @Author: youhujun youhu8888@163.com & xueer
  * @Date: 2026-01-19 11:48:09
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-23 10:40:10
- * @FilePath: \api.youhujun.com\vendor\youhujun\laravel-extra-base-youhujun\src\config\helper.php
+ * @LastEditTime: 2026-12-27 22:44:04
+ * @FilePath: \wwwroot\Components\Laravel\youhujun\laravel-extra-base-youhujun\src\config\helper.php
  * Copyright (C) 2026 youhujun & xueer. All rights reserved.
  */
 
@@ -115,8 +115,8 @@ if (!function_exists('append_env_item')) {
 
 
 if (!function_exists('em')) {
-	#[DocParams('处理捕获的异常并根据需要记录日志或发送通知', ['e'=>['type'=>'\Throwable','note'=>'获的异常对象'],'log'=>['type'=>'bool','note'=>'是否将异常信息写入日志，默认为 false'],'notification'=>['type'=>'bool','note'=>'是否发送异常通知，默认为 false'],'return' => ['type' => 'void']])]
-    function em(\Throwable $e, $log = false, $notification = false)
+	#[DocParams('处理捕获的异常并根据需要记录日志或发送通知', ['e'=>['type'=>'\Throwable','note'=>'获的异常对象'],'log'=>['type'=>'bool','note'=>'是否将异常信息写入日志，默认为 false'],'notification'=>['type'=>'bool','note'=>'是否发送异常通知，默认为 false'],'params'=>['type'=>'mixed','note'=>'自定义参数，默认为 null'],'return' => ['type' => 'void']])]
+    function em(\Throwable $e, bool $log = false, bool $notification = false,mixed $params = null)
     {
         $time = date('Y-m-d H:i:s', time());
         $msg = "时间:{$time}";
@@ -124,8 +124,20 @@ if (!function_exists('em')) {
         $msg .= "\r\n错误码:".$e->getCode();
         $msg .= "\r\n文件：".$e->getFile();
         $msg .= "\r\n行号：".$e->getLine();
-        $msg .= "\r\n参数:".json_encode(['params' => request()->all()]);
 
+		if($params){
+			if(is_array($params)){
+				$msg .= "\r\n参数:".json_encode(['params' => $params]);
+			}elseif(is_object($params)){
+				$msg .= "\r\n参数:".serialize($params);
+			}else{
+				$msg .= "\r\n参数:".$params;
+			}
+
+		}else{
+			$msg .= "\r\n参数:".json_encode(['params' => request()->all()]);
+		}
+		
         if ($log) {
             \file_put_contents(\storage_path()."/logs/exception.log", "{$msg}\r\n", \FILE_APPEND);
         }
