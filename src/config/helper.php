@@ -6,14 +6,13 @@
  * @Author: youhujun youhu8888@163.com & xueer
  * @Date: 2026-01-19 11:48:09
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-28 11:37:15
+ * @LastEditTime: 2026-12-28 17:01:07
  * @FilePath: \wwwroot\Components\Laravel\youhujun\laravel-extra-base-youhujun\src\config\helper.php
  * Copyright (C) 2026 youhujun & xueer. All rights reserved.
  */
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Notification;
 //注解
 use YouHuJun\LaravelExtraBase\App\Attributes\Common\DocParams;
 
@@ -110,46 +109,6 @@ if (!function_exists('append_env_item')) {
         file_put_contents($envFile, $append, FILE_APPEND);
 
         return true;
-    }
-}
-
-
-if (!function_exists('em')) {
-	#[DocParams('处理捕获的异常并根据需要记录日志或发送通知', ['e'=>['type'=>'\Throwable','note'=>'获的异常对象'],'log'=>['type'=>'bool','note'=>'是否将异常信息写入日志，默认为 false'],'notification'=>['type'=>'bool','note'=>'是否发送异常通知，默认为 false'],'params'=>['type'=>'mixed','note'=>'自定义参数，默认为 null'],'return' => ['type' => 'void']])]
-    function em(\Throwable $e, bool $log = false, bool $notification = false,mixed $params = null)
-    {
-        $time = date('Y-m-d H:i:s', time());
-        $msg = "时间:{$time}";
-        $msg .= "\r\n异常消息：".($e->getMessage());
-        $msg .= "\r\n错误码:".$e->getCode();
-        $msg .= "\r\n文件：".$e->getFile();
-        $msg .= "\r\n行号：".$e->getLine();
-
-		if($params){
-			if(is_array($params)){
-				$msg .= "\r\n参数:".json_encode(['params' => $params]);
-			}elseif(is_object($params)){
-				$msg .= "\r\n参数:".serialize($params);
-			}else{
-				$msg .= "\r\n参数:".$params;
-			}
-
-		}else{
-			$msg .= "\r\n参数:".json_encode(['params' => request()->all()]);
-		}
-		
-        if ($log) {
-            \file_put_contents(\storage_path()."/logs/exception.log", "{$msg}\r\n", \FILE_APPEND);
-        }
-
-        if ($notification) {
-            if (config('help.laravel_extra_base_publish')) {
-                Notification::route('mail', config('mail.exception.email'))
-                ->notify(new \App\Notifications\Common\V1\SendExceptionMessageNoification($msg));
-            }
-        }
-
-        return $msg;
     }
 }
 

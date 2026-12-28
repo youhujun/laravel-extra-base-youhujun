@@ -6,7 +6,7 @@
  * @Author: YouHuJun
  * @Date: 2021-05-30 23:14:35
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-27 05:40:24
+ * @LastEditTime: 2026-12-28 16:44:15
  */
 
 namespace YouHuJun\LaravelExtraBase\App\Providers;
@@ -26,9 +26,9 @@ class FacadeServiceProvider extends ServiceProvider
 			$this->publishHelpFacade();
             //公共第三方门面
             $this->publishPubFacade();
-            //模版
-            $this->publishFacade();
         } 
+		//不受影响的
+		$this->publishFacade();
     }
 
     #[DocParams('Bootstrap services.', [ 'return' => ['type' => 'void', 'note' => '']])]
@@ -39,8 +39,6 @@ class FacadeServiceProvider extends ServiceProvider
 	#[DocParams('助手门面', [ 'return' => ['type' => 'void', 'note' => '']])]
     protected function publishHelpFacade()
 	{
-		//前段type自动生成
-        $this->app->bind('FrontEndTypeFacade', \App\Services\Facade\Tool\V1\Front\FrontEndTypeFacadeService::class);
 		// API验签鉴权
         $this->app->bind('ApiAuthFacade', \App\Services\Facade\Tool\V1\Api\Auth\ApiAuthFacadeService::class);
         //API请求处理
@@ -73,6 +71,12 @@ class FacadeServiceProvider extends ServiceProvider
     {
         //模板替换
         //$this->app->bind('Replace', \App\Services\Facade\ReplaceService::class);
+
+		//前段type自动生成
+        $this->app->bind('FrontEndTypeFacade', \App\Services\Facade\Tool\V1\Front\FrontEndTypeFacadeService::class);
+
+		//通用帮助门面
+		$this->app->bind('HelpFacade', \App\Services\Facade\Tool\V1\Help\HelpFacadeService::class);
     }
 
 

@@ -15,7 +15,6 @@
 | `convert_to_string(mixed $data)` | `$data`: 数组/模型/对象 | 字符串 | 数据转字符串（Model/Collection序列化，数组/对象JSON，标量原样返回） |
 | `append_config_item(string $configFile, string $item)` | `$configFile`: 目标文件绝对路径，如 config_path('help.php')<br>`$item`: 待插入的完整一行（含结尾逗号），形如 'key'=>env('KEY', default) | true/false | 向 PHP 配置文件（return [...] 数组）末尾幂等追加一项配置，已存在则跳过 |
 | `append_env_item(string $detectKey, string $content, string $envFile = '')` | `$detectKey`: 幂等检测的 key（可带可不带 =），如 APP_VERSION<br>`$content`: 要追加的内容（可多行、可含注释）<br>`$envFile`: env 文件路径，默认 base_path('.env') | true/false | 向 .env 文件幂等追加配置项，已存在则跳过 |
-| `em(\Throwable $e, bool $log = false, bool $notification = false,mixed $params = null)` | `$e`: 异常对象<br>`$log`: 是否记录日志<br>`$notification`: 是否发送通知<br>`$params`: 附加参数| 异常信息字符串 | 统一异常处理、日志、通知 |
 
 ### container_helper.php
 
