@@ -32,3 +32,5 @@
 | ---- | ---- | ---- | ---- |
 | `make_hash_pass(string $originString)` | `$originString`: 原始字符串 | 哈希字符串 | 加盐SHA256哈希加密（盐值取config common.hash.salt） |
 | `get_mask_by_cipher(string $cipher, int $start = 1, int $end = 0)` | `$cipher`: AES密文<br>`$start`: 脱敏开始位置（默认1）<br>`$end`: 脱敏结束位置（默认0） | mask掩码字符串 | 根据加密密文获取掩码（AES解密后做字符串脱敏，原文长度<3时末位不掩码） |
+| `get_single_cascader_id_array(Collection $mapCollection, object $dataObject)` | `$mapCollection`: 根据id映射的数据集合<br>`$dataObject`: 数据对象 | array 单个级联id数组 | 获取单个级联需要的 id 数组（递归向上取父级，配合级联使用） |
+| `get_all_children_collection(Collection $parentMapCollection, object $dataObject)` | `$parentMapCollection`: 父级映射集合<br>`$dataObject`: 数据对象 | Collection 所有子级集合 | 获取所有子级集合（递归向下取全部子孙，配合级联使用） |

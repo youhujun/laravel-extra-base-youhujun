@@ -15,6 +15,7 @@ use App\Facades\Shard\V1\ShardHelperFacade;
 use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
 use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
 use App\Facades\Tool\V1\Help\LaravelShardEs\ShardEsHelpFacade;
+use App\Facades\Tool\V1\Help\LaravelYouHuShop\Shop\YouHuShopHelpFacade;
 use App\Services\Facade\Es\V1\Trait\EsAlwaysTraitService;
 use App\Exceptions\Admin\CommonException;
 use App\Events\Admin\CommonEvent;
@@ -413,7 +414,7 @@ class DummyClass
 
 		$insertData = [];
 
-		$system_business_uid = get_system_shop_uid();
+		$system_business_uid = YouHuShopHelpFacade::get_system_shop_uid();
 
 		foreach ($systemConfigIdArray as $key => $systemConfigId) {
 			$insertData[$key] = [

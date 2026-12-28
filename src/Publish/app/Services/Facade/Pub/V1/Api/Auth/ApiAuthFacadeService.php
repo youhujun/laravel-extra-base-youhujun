@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Redis;
 use App\Exceptions\Common\CommonException;
 use YouHuJun\Tool\App\Facades\V1\Utils\Sign\AuthSignFacade;
 use YouHuJun\Tool\App\Facades\V1\Utils\Secret\AESFacade;
+use App\Facades\Tool\V1\Help\LaravelFastApi\System\FastApiSystemHelpFacade;
 
 
 //注解
@@ -70,8 +71,8 @@ class ApiAuthFacadeService
         $encryptedSecretKey = Cache::get('verifySign.secretKey');
 
         if (!$encryptedSecretKey) {
-            clean_system_config();
-            make_system_config();
+            FastApiSystemHelpFacade::clean_system_config();
+            FastApiSystemHelpFacade::make_system_config();
             $encryptedSecretKey = Cache::get('verifySign.secretKey');
         }
 
@@ -121,8 +122,8 @@ class ApiAuthFacadeService
         $encryptedSecretKey = Cache::get('verifySign.secretKey');
 
         if (!$encryptedSecretKey) {
-            clean_system_config();
-            make_system_config();
+            FastApiSystemHelpFacade::clean_system_config();
+            FastApiSystemHelpFacade::make_system_config();
             $encryptedSecretKey = Cache::get('verifySign.secretKey');
         }
 
