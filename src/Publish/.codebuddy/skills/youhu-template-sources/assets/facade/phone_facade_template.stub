@@ -34,7 +34,7 @@ class EsReplaceAdminListFacade extends Facade
 		return self::getFacadeRoot()->addReplace($requestDTO, $userObject);
 	}
 
-	#[DocParams('获取申请开店列表', ['requestDTO' => ['type' => '\App\DTOs\YouHuShop\V1\Phone\User\Shop\GetReplaceDTO', 'note' => '请求DTO'], 'userObject' => ['type' => 'App\Models\LaravelFastApi\V1\User\User', 'note' => '登录用户对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
+	#[DocParams('获取申请开店列表', ['requestDTO' => ['type' => '\App\DTOs\LaravelYouHuShop\V1\Phone\User\Shop\GetReplaceDTO', 'note' => '请求DTO'], 'userObject' => ['type' => 'App\Models\LaravelFastApi\V1\User\User', 'note' => '登录用户对象'], 'return' => ['type' => 'array', 'note' => '返回格式数据']])]
 	public static function getReplace(GetReplaceDTO $requestDTO, User $userObject) 
 	{
 		return self::getFacadeRoot()->getReplace($requestDTO, $userObject);

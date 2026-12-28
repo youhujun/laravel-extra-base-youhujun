@@ -40,11 +40,11 @@ class FacadeServiceProvider extends ServiceProvider
     protected function publishHelpFacade()
 	{
 		//前段type自动生成
-        $this->app->bind('FrontEndTypeFacade', \App\Services\Facade\Help\V1\Front\FrontEndTypeFacadeService::class);
+        $this->app->bind('FrontEndTypeFacade', \App\Services\Facade\Tool\V1\Front\FrontEndTypeFacadeService::class);
 		// API验签鉴权
-        $this->app->bind('ApiAuthFacade', \App\Services\Facade\Help\V1\Api\Auth\ApiAuthFacadeService::class);
+        $this->app->bind('ApiAuthFacade', \App\Services\Facade\Tool\V1\Api\Auth\ApiAuthFacadeService::class);
         //API请求处理
-        $this->app->bind('ApiRequestFacade', \App\Services\Facade\Help\V1\Api\Request\ApiRequestFacadeService::class);
+        $this->app->bind('ApiRequestFacade', \App\Services\Facade\Tool\V1\Api\Request\ApiRequestFacadeService::class);
 	}
 
 	#[DocParams('公共的门面 第三方跟业务无关', [ 'return' => ['type' => 'void', 'note' => '']])]
