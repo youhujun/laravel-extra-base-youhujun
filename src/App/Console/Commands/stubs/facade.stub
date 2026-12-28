@@ -7,7 +7,7 @@ use App\Attributes\Common\DocNote;
 use App\Attributes\Common\DocParams;
 
 /**
- * @see \App\Services\Facade\{{ path }}\{{ model-name }}\{{ model-name }}FacadeService
+ * @see \App\Services\Facade\{{ path }}\{{ file-name }}FacadeService
  */
 #[DocNote('门面代理')]
 class DummyClass extends Facade

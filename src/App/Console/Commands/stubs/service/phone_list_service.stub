@@ -13,14 +13,15 @@ use App\Facades\Es\V1\Pub\EsQueryFacade;
 use App\Facades\Shard\V1\ShardHelperFacade;
 use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
 use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
+use App\Facades\Tool\V1\Help\LaravelShardEs\ShardEsHelpFacade;
 use App\Exceptions\Admin\CommonException;
 use App\Events\Admin\CommonEvent;
 
 //DTO
-use App\DTOs\{{ path }}\{{ model-name }}\Get{{ dtoBaseClass }}DTO;
-use App\DTOs\{{ path }}\{{ model-name }}\Add{{ dtoBaseClass }}DTO;
-use App\DTOs\{{ path }}\{{ model-name }}\Update{{ dtoBaseClass }}DTO;
-use App\DTOs\{{ path }}\{{ model-name }}\Delete{{ dtoBaseClass }}DTO;
+use App\DTOs\{{ path }}\Get{{ dtoBaseClass }}DTO;
+use App\DTOs\{{ path }}\Add{{ dtoBaseClass }}DTO;
+use App\DTOs\{{ path }}\Update{{ dtoBaseClass }}DTO;
+use App\DTOs\{{ path }}\Delete{{ dtoBaseClass }}DTO;
 
 use App\DTOs\Contracts\V1\{{ path }}\{{ model-name }}\DO{{ model-name }}HandleContractDTO;
 
@@ -165,7 +166,7 @@ class DummyClass
 			$esInsertDataArray[$key] = $value;
 		}
 
-		$esHas = es_check_data_exist($esIndexName,'{{ lower-case-model }}_uid',${{ lower-case-model }}_uid);
+		$esHas = ShardEsHelpFacade::es_check_data_exist($esIndexName,'{{ lower-case-model }}_uid',${{ lower-case-model }}_uid);
 
 		if(!$esHas){
 			$configKey = get_shard_config_key();

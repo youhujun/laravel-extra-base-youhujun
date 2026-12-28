@@ -14,6 +14,7 @@ use App\Facades\Es\V1\Pub\EsQueryFacade;
 use App\Facades\Shard\V1\ShardHelperFacade;
 use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
 use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
+use App\Facades\Tool\V1\Help\LaravelShardEs\ShardEsHelpFacade;
 use App\Services\Facade\Es\V1\Trait\EsAlwaysTraitService;
 use App\Exceptions\Admin\CommonException;
 use App\Events\Admin\CommonEvent;
@@ -344,7 +345,7 @@ class DummyClass
 
 		//es处理 复杂业务放置到Event中处理
 		
-		$esHas = es_check_data_exist($esIndexName,'{{ lower-case-model }}_uid',${{ lower-case-model }}_uid);
+		$esHas = ShardEsHelpFacade::es_check_data_exist($esIndexName,'{{ lower-case-model }}_uid',${{ lower-case-model }}_uid);
 
 		if(!$esHas){
 			$configKey = get_shard_config_key();

@@ -10,6 +10,7 @@ use App\Attributes\Common\DocNote;
 use App\Attributes\Common\DocParams;
 use App\Exceptions\Admin\CommonException;
 use App\Events\Admin\CommonEvent;
+use App\Facades\Tool\V1\Help\LaravelShardEs\ShardEsHelpFacade;
 use App\Services\Facade\Es\V1\Trait\EsAlwaysTraitService;
 //DTO
 use App\DTOs\{{ path }}\{{ model-name }}\Add{{ dtoBaseClass }}DTO;
@@ -167,7 +168,7 @@ class DummyClass
 
 		$esIndexName = config(self::ES_REPLACE_INDEX);
 
-		$esHas = es_check_data_exist($esIndexName,'id',${{ lower-case-model }}Object->id);
+		$esHas = ShardEsHelpFacade::es_check_data_exist($esIndexName,'id',${{ lower-case-model }}Object->id);
 
 		if(!$esHas){
 			$insertDataArray = [];

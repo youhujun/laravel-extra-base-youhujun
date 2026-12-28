@@ -14,19 +14,20 @@ use App\Facades\Es\V1\Pub\EsQueryFacade;
 use App\Facades\Shard\V1\ShardHelperFacade;
 use YouHuJun\Tool\App\Facades\V1\Utils\Shard\ShardFacade;
 use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
+use App\Facades\Tool\V1\Help\LaravelShardEs\ShardEsHelpFacade;
 use App\Services\Facade\Es\V1\Trait\EsAlwaysTraitService;
 use App\Exceptions\Admin\CommonException;
 use App\Events\Admin\CommonEvent;
 //DTO
-use App\DTOs\{{ path }}\{{ model-name }}\Get{{ model-name }}DTO;
-use App\DTOs\{{ path }}\{{ model-name }}\Add{{ model-name }}DTO;
-use App\DTOs\{{ path }}\{{ model-name }}\Update{{ model-name }}DTO;
-use App\DTOs\{{ path }}\{{ model-name }}\Disable{{ model-name }}DTO;
-use App\DTOs\{{ path }}\{{ model-name }}\Delete{{ model-name }}DTO;
-use App\DTOs\{{ path }}\{{ model-name }}\MultipleDisable{{ model-name }}DTO;
-use App\DTOs\{{ path }}\{{ model-name }}\MultipleDelete{{ model-name }}DTO;
-use App\DTOs\{{ path }}\{{ model-name }}\Default{{ model-name }}DTO;
-use App\DTOs\{{ path }}\{{ model-name }}\Find{{ model-name }}DTO;
+use App\DTOs\{{ path }}\Get{{ model-name }}DTO;
+use App\DTOs\{{ path }}\Add{{ model-name }}DTO;
+use App\DTOs\{{ path }}\Update{{ model-name }}DTO;
+use App\DTOs\{{ path }}\Disable{{ model-name }}DTO;
+use App\DTOs\{{ path }}\Delete{{ model-name }}DTO;
+use App\DTOs\{{ path }}\MultipleDisable{{ model-name }}DTO;
+use App\DTOs\{{ path }}\MultipleDelete{{ model-name }}DTO;
+use App\DTOs\{{ path }}\Default{{ model-name }}DTO;
+use App\DTOs\{{ path }}\Find{{ model-name }}DTO;
 
 use App\DTOs\Contracts\V1\{{ path }}\{{ model-name }}\DO{{ model-name }}HandleContractDTO;
 //模型
@@ -344,7 +345,7 @@ class DummyClass
 
 		//es处理 复杂业务放置到Event中处理
 		
-		$esHas = es_check_data_exist($esIndexName,'{{ lower-case-model }}_uid',${{ lower-case-model }}_uid);
+		$esHas = ShardEsHelpFacade::es_check_data_exist($esIndexName,'{{ lower-case-model }}_uid',${{ lower-case-model }}_uid);
 
 		if(!$esHas){
 			$configKey = get_shard_config_key();

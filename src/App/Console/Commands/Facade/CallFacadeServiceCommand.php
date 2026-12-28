@@ -12,7 +12,6 @@
 namespace YouHuJun\LaravelExtraBase\App\Console\Commands\Facade;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Str;
 use YouHuJun\LaravelExtraBase\App\Attributes\Common\DocNote;
 use YouHuJun\LaravelExtraBase\App\Attributes\Common\DocParams;
 
@@ -25,7 +24,7 @@ class CallFacadeServiceCommand extends Command
      * @var string
      */
     #[DocNote('命令签名')]
-    protected $signature = 'call:facade {facadeName} {--type=} {--model=}';
+    protected $signature = 'call:facade {facadeName} {--type=} {--model-name=}';
 
     /**
      * The console command description.
@@ -51,35 +50,26 @@ class CallFacadeServiceCommand extends Command
     public function handle()
     {
         $param = $this->argument('facadeName');
-        $model = $this->option('model');
+        $modelName = $this->option('model-name');
+        $type = $this->option('type');
 
-        // 拆分：path 永远从 facadeName 取；model-name 优先 --model，否则末段去 Facade/FacadeService 后缀、去端前缀
-        // 平铺结构：Text\V1\Admin\SuperText\AdminSuperTextFacade -> path=Text\V1\Admin / model-name=SuperText
+        // --type 传了就必须传 --model-name，否则终止执行
+        if ($type !== null && $type !== '' && ($modelName === null || $modelName === '')) {
+            $this->error('当使用 --type 时必须同时指定 --model-name');
+            return 1;
+        }
+
+        // 拆分：path 从 facadeName 取，只去掉最后一段（类名段）
+        // 平铺结构：Tool/V1/Help/LaravelShardEs/ShardEsHelpFacade -> path=Tool/V1/Help/LaravelShardEs
         $segments = explode('\\', str_replace('/', '\\', $param));
-        $last = array_pop($segments); // 去掉类名段（Facade / FacadeService）
-        array_pop($segments); // 去掉模型名段（SuperText）
+        array_pop($segments); // 去掉类名段（ShardEsHelpFacade）
         $path = implode('\\', $segments);
 
-        $baseName = $last;
-        foreach (['FacadeService', 'Facade'] as $suffix) {
-            if (Str::endsWith($baseName, $suffix)) {
-                $baseName = substr($baseName, 0, -strlen($suffix));
-                break;
-            }
-        }
-        foreach (['Admin', 'Phone'] as $prefix) {
-            if (Str::startsWith($baseName, $prefix)) {
-                $baseName = substr($baseName, strlen($prefix));
-                break;
-            }
-        }
-        $modelName = $model ?: $baseName;
-
-        // 通用变量：模板直接用 {{ path }} / {{ model-name }}
+        // 通用变量：模板直接用 {{ path }} / {{ model-name }}，file-name 由子命令自行从 name 剥离
         $facadeParams = ['name' => $param, '--path' => $path, '--model-name' => $modelName];
         $facadeServiceParams = ['name' => $param, '--path' => $path, '--model-name' => $modelName];
 
-        if ($type = $this->option('type')) {
+        if ($type !== null && $type !== '') {
 			$facadeParams['--type'] = $type;
             $facadeServiceParams['--type'] = $type;
         }

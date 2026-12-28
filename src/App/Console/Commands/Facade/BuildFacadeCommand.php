@@ -85,10 +85,10 @@ class BuildFacadeCommand extends Command
     {
         $stub = parent::buildClass($name);
 
-        // Facade平铺结构解析：Text\V1\Admin\SuperText\AdminSuperTextFacade -> path=Text\V1\Admin / model-name=SuperText
+        // Facade平铺结构解析：Tool/V1/Help/LaravelShardEs/ShardEsHelpFacade -> path=Tool/V1/Help/LaravelShardEs / file-name=ShardEsHelp
         return str_replace(
-            ['{{ path }}', '{{ model-name }}'],
-            [$this->resolveFacadePath(), $this->resolveFacadeModelName()],
+            ['{{ path }}', '{{ file-name }}', '{{ model-name }}'],
+            [$this->resolveFacadePath(), $this->resolveFacadeFileName(), $this->resolveFacadeModelName()],
             $stub
         );
     }
@@ -107,12 +107,43 @@ class BuildFacadeCommand extends Command
             return $path;
         }
 
-        // Text\V1\Admin\SuperText\AdminSuperTextFacade -> Text\V1\Admin（去掉模型名段 + Facade类名段）
+        // Tool/V1/Help/LaravelShardEs/ShardEsHelpFacade -> Tool/V1/Help/LaravelShardEs（只去掉类名段）
         $segments = explode('\\', str_replace('/', '\\', $this->getNameInput()));
-        array_pop($segments);
         array_pop($segments);
 
         return implode('\\', $segments);
+    }
+
+    /**
+     * 解析文件名（Facade平铺结构）
+     *
+     * @return string
+     */
+    #[DocParams('解析文件名（Facade平铺结构）', ['return' => ['type' => 'string', 'note' => '文件名']])]
+    protected function resolveFacadeFileName(): string
+    {
+        // 末段类名：ShardEsHelpFacade / AdminSuperTextFacade
+        $segments = explode('\\', str_replace('/', '\\', $this->getNameInput()));
+        $className = end($segments);
+
+        // 剥掉 Facade / FacadeService 后缀
+        $fileName = $className;
+        foreach (['FacadeService', 'Facade'] as $suffix) {
+            if (Str::endsWith($fileName, $suffix)) {
+                $fileName = substr($fileName, 0, -strlen($suffix));
+                break;
+            }
+        }
+
+        // 剥掉 Admin / Phone 前缀
+        foreach (['Admin', 'Phone'] as $prefix) {
+            if (Str::startsWith($fileName, $prefix)) {
+                $fileName = substr($fileName, strlen($prefix));
+                break;
+            }
+        }
+
+        return $fileName;
     }
 
     /**
@@ -129,10 +160,8 @@ class BuildFacadeCommand extends Command
             return $modelName;
         }
 
-        // Text\V1\Admin\SuperText\AdminSuperTextFacade -> SuperText（倒数第二段）
-        $segments = explode('\\', str_replace('/', '\\', $this->getNameInput()));
-
-        return count($segments) >= 2 ? $segments[count($segments) - 2] : '';
+        // 未指定 --model-name 时，默认取 file-name
+        return $this->resolveFacadeFileName();
     }
 
 

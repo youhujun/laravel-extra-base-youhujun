@@ -14,7 +14,7 @@ use App\Events\Admin\CommonEvent;
 
 
 /**
- * @see \App\Facades\{{ path }}\{{ model-name }}\{{ model-name }}Facade
+ * @see \App\Facades\{{ path }}\{{ file-name }}Facade
  */
 #[DocNote('门面服务')]
 class DummyClass
