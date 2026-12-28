@@ -5,7 +5,7 @@
  * @Author: YouHuJun
  * @Date: 2022-02-12 10:43:36
  * @LastEditors: youhujun youhu8888@163.com & xueer
- * @LastEditTime: 2026-12-24 11:33:31
+ * @LastEditTime: 2026-12-28 11:52:08
  */
 
 namespace YouHuJun\LaravelExtraBase\App\Providers;
@@ -91,11 +91,6 @@ class PublishServiceProvider extends ServiceProvider
         //发布计划任务
         $this->publishes([
             __DIR__.'/../../Publish/cron/' => base_path('cron'),
-        ], 'laravel-extra-base-init');
-
-        $this->publishes([
-            //发布基础使用文档
-            __DIR__.'/../../Publish/Documents/' => base_path('Documents'),
         ], 'laravel-extra-base-init');
 
         //初始开发项目需要发布的

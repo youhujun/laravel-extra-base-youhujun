@@ -41,6 +41,7 @@
                 "\\YouHuJun\\LaravelExtraBase\\App\\Providers\\PublishServiceProvider"
             ],
             "aliases": {
+				"Image": "Intervention\\Image\\Facades\\Image"
                 
             }
         }
