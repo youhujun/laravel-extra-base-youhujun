@@ -33,6 +33,7 @@ use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Resource;
 use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Collection;
 //契约
 use App\Contracts\V1\{{ path }}\{{ model-name }}\Do{{ model-name }}HandlerContract;
+use App\Elastics\Traits\LaravelFastApi\EsLaravelFastApiIndexTrait;
 
 /**
  * @see \App\Http\Controllers\{{ path }}\{{ model-name }}\{{ model-name }}Controller
@@ -41,6 +42,7 @@ use App\Contracts\V1\{{ path }}\{{ model-name }}\Do{{ model-name }}HandlerContra
 #[DocNote('门面服务')]
 class DummyClass
 {
+	use EsLaravelFastApiIndexTrait;
 	#[DocParams('测试方法')]
 	public function test()
 	{

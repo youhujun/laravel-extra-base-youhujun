@@ -17,6 +17,7 @@ use YouHuJun\Tool\App\Facades\V1\Es\EsFacade;
 use App\Facades\Tool\V1\Help\LaravelShardEs\ShardEsHelpFacade;
 use App\Facades\Tool\V1\Help\LaravelYouHuShop\Shop\YouHuShopHelpFacade;
 use App\Services\Facade\Es\V1\Trait\EsAlwaysTraitService;
+use App\Elastics\Traits\LaravelFastApi\EsLaravelFastApiIndexTrait;
 use App\Exceptions\Admin\CommonException;
 use App\Events\Admin\CommonEvent;
 //DTO
@@ -49,6 +50,7 @@ use App\Contracts\V1\{{ path }}\{{ model-name }}\Do{{ model-name }}HandlerContra
 class DummyClass
 {
 	use EsAlwaysTraitService;
+	use EsLaravelFastApiIndexTrait;
 
 	#[DocParams('测试方法')]
 	public function test()

@@ -12,6 +12,7 @@ use App\Exceptions\Admin\CommonException;
 use App\Events\Admin\CommonEvent;
 use App\Facades\Tool\V1\Help\LaravelShardEs\ShardEsHelpFacade;
 use App\Services\Facade\Es\V1\Trait\EsAlwaysTraitService;
+use App\Elastics\Traits\LaravelFastApi\EsLaravelFastApiIndexTrait;
 //DTO
 use App\DTOs\{{ path }}\Add{{ dtoBaseClass }}DTO;
 use App\DTOs\{{ path }}\Update{{ dtoBaseClass }}DTO;
@@ -33,6 +34,7 @@ use App\Http\Resources\{{ resource-path }}\Es{{ model-name }}Collection;
 class DummyClass
 {
     use EsAlwaysTraitService;
+	use EsLaravelFastApiIndexTrait;
 	#[DocParams('测试方法')]
     public function test()
     {

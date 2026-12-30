@@ -27,6 +27,27 @@ if (!function_exists('plog')) {
             throw new \RuntimeException("plog: 无法创建日志目录 {$dir}");
         }
         $file = $dir . $logFileName . ".log";
+        // Throwable 不实现 JsonSerializable，直接 json_encode 会变成 {}，这里统一转成可读数组
+        $normalize = static function ($value) use (&$normalize) {
+            if ($value instanceof \Throwable) {
+                return [
+                    'class' => get_class($value),
+                    'message' => $value->getMessage(),
+                    'code' => $value->getCode(),
+                    'file' => $value->getFile(),
+                    'line' => $value->getLine(),
+                    'trace' => $value->getTraceAsString(),
+                ];
+            }
+            if (is_array($value)) {
+                foreach ($value as $k => $v) {
+                    $value[$k] = $normalize($v);
+                }
+                return $value;
+            }
+            return $value;
+        };
+        $data = $normalize($data);
         $content = date("H:i:s") . " " . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\r\n";
         return file_put_contents($file, $content, FILE_APPEND);
     }

@@ -11,6 +11,7 @@ use App\Attributes\Common\DocNote;
 use App\Attributes\Common\DocParams;
 use App\Exceptions\Common\CommonException;
 use App\Events\Admin\CommonEvent;
+use App\Elastics\Traits\LaravelFastApi\EsLaravelFastApiIndexTrait;
 
 
 /**
@@ -19,6 +20,7 @@ use App\Events\Admin\CommonEvent;
 #[DocNote('门面服务')]
 class DummyClass
 {
+   use EsLaravelFastApiIndexTrait;
    #[DocParams('测试方法', ['return' => ['type' => 'void', 'note' => '测试方法']])]
    public function test():void
    {
